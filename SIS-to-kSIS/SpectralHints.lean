@@ -230,6 +230,7 @@ theorem powerTwo_hintSpectralEvent (hζ : IsPrimitiveRoot ζ (2 ^ (a + 1)))
   refine ⟨?_, hf, minimumStretch_of_adjoint_lower f hf hc hlow⟩
   simpa only [complexSpectralUpperBound, mul_assoc] using hu
 
+set_option maxRecDepth 8000 in
 /-- The two analytical conclusions of the spectral hint-generator lemma, under
 the actual power-of-two matrix law and an explicit column-accuracy premise. -/
 theorem powerTwo_hint_generator_bounds
@@ -357,6 +358,7 @@ theorem SpectralSamplerAccuracy.on_event
 section PowerTwo
 variable {a : ℕ} [IsCyclotomicExtension {2 ^ (a + 1)} ℚ K] {ζ : K}
 
+set_option maxRecDepth 8000 in
 theorem powerTwo_polynomial_hint_generator_bounds
     (hζ : IsPrimitiveRoot ζ (2 ^ (a + 1)))
     (hk : 0 < k) (hkm : k < m) {ell s₁ s₂ δsp δop εs : ℝ}
@@ -406,6 +408,7 @@ theorem powerTwo_polynomial_hint_generator_bounds
     (fun X hX => (hgood X hX).2.1) sampler
     (haccuracy.on_event K b hk (hs₁.trans_le hs) sampler G hsurj)
 
+set_option maxRecDepth 8000 in
 theorem powerTwo_constant_hint_generator_bounds
     (hζ : IsPrimitiveRoot ζ (2 ^ (a + 1)))
     (hk : 0 < k) (hkm : k < m) {ell s₁ s₂ δsp δop εs : ℝ}
@@ -833,6 +836,7 @@ variable (K : Type*) [Field K] [NumberField K]
 section StoredPowerTwo
 variable {a k m : ℕ} [IsCyclotomicExtension {2 ^ (a + 1)} ℚ K] {ζ : K}
 
+set_option maxRecDepth 8000 in
 /-- The spectral hint generator uses the actual finite stored sampler, with no column-accuracy assumption. -/
 theorem powerTwo_stored_hint_generator_bounds
     (hζ : IsPrimitiveRoot ζ (2 ^ (a + 1))) (hk : 0 < k)

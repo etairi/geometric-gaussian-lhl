@@ -122,7 +122,7 @@ theorem shiftedLatticeGaussian_submodule_probability [MeasurableSpace L]
     apply Subtype.ext
     exact congrArg (fun z : N => (z : Euclidean n)) h
   have hs : Summable (fun x : E => latticeShiftedWeight L S c x) :=
-    (summable_latticeShiftedWeight L S c).subtype E
+    (summable_latticeShiftedWeight L S c).subtype (· ∈ E)
   have hnum : (∑' x : E, latticeShiftedWeight L S c x) ≤ latticeShiftedPartition N S c := by
     apply hs.tsum_le_tsum_of_inj f hf
       (fun y _ => (gaussianWeight_pos 1 (S.symm ((y : Euclidean n) - c))).le)
@@ -272,9 +272,8 @@ theorem paper_shifted_kernel_prime_residue_probability (b : Basis (Fin d) ℤ (�
     (mul_le_mul_of_nonneg_left hv (numberFieldGaussianPartition_pos K b k s₂ h₂.ne').le)
     (mul_pos htail (sub_pos.mpr hεone)).le
   convert hh using 1
-  · rfl
-  · simp only [div_eq_mul_inv, mul_inv_rev]
-    ring
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 /-- The paper's width window makes the exact diagonal mass ratio exponentially
 small. The second width cancels with its block in the volume determinant. -/

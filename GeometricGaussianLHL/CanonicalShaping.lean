@@ -107,7 +107,7 @@ theorem positiveMatrix_det_le_eigenvalue_mul {n : ℕ}
   have hp : (∏ j ∈ Finset.univ.erase i, hG.isHermitian.eigenvalues j) ≤ H ^ n := by
     calc
       _ ≤ ∏ _j ∈ Finset.univ.erase i, H :=
-        Finset.prod_le_prod (fun j _ => (hG.eigenvalues_pos j).le) (fun j _ => he j)
+        Finset.prod_le_prod₀ (fun j _ => (hG.eigenvalues_pos j).le) (fun j _ => he j)
       _ = H ^ (n - 1) := by simp
       _ ≤ H ^ n := pow_le_pow_right₀ hH (Nat.sub_le _ _)
   calc

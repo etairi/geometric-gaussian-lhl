@@ -431,7 +431,7 @@ theorem unimodal_tsum_le_integral {f : ℝ → ℝ} {c : ℝ} (hc : 0 ≤ c)
   apply (unimodal_sum_range_le_integral hc hn hi hd N).trans
   apply add_le_add _ le_rfl
   rw [intervalIntegral.integral_of_le (Nat.cast_nonneg N)]
-  apply setIntegral_mono_set hf _ Ioc_subset_Ioi_self.eventuallyLE
+  apply setIntegral_mono_set hf _ (Filter.EventuallySubset.of_subset Ioc_subset_Ioi_self)
   exact ae_restrict_of_forall_mem measurableSet_Ioi (fun x hx => hn x (Ioi_subset_Ici_self hx))
 
 end GeometricGaussianLHL
@@ -1184,8 +1184,8 @@ theorem integerGaussian_variance_poisson_identity {s : ℝ} (hs : 0 < s) :
       (((hasDerivAt_id s).pow 2).const_mul Real.pi))
   have he : integerGaussianPartition =ᶠ[nhds s]
       (fun u => u * integerTheta (Real.pi * u ^ 2)) := by
-    filter_upwards [isOpen_Ioi.mem_nhds hs] with u hu
-    exact integerGaussianPartition_poisson hu
+    filter_upwards [Ioi_mem_nhds hs] with u hu
+    exact integerGaussianPartition_poisson (Set.mem_Ioi.mp hu)
   have heq := (hasDerivAt_integerGaussianPartition hs).unique (hd.congr_of_eventuallyEq he)
   convert heq using 1
   dsimp
@@ -1236,13 +1236,13 @@ theorem integerGaussian_modular_distance_lower {s : ℝ} (hs : 0 < s)
     (q : ℕ) [NeZero q] [Nontrivial (ZMod q)] :
     Real.exp (-Real.pi * s ^ 2 / (q : ℝ) ^ 2) / (2 * integerTheta (Real.pi * s ^ 2)) ≤
       discreteTotalVariation ((integerGaussian s hs).map (fun z : ℤ => (z : ZMod q)))
-        (PMF.uniformOfFintype (ZMod q)) := by
+        (uniformPMF (ZMod q)) := by
   have ht : 0 < integerTheta (Real.pi * s ^ 2) :=
     zero_lt_one.trans_le (integerTheta_ge_one (mul_pos Real.pi_pos (sq_pos_of_pos hs)))
   have hnorm : ∀ a : ZMod q, ‖ZMod.stdAddChar a‖ ≤ 1 := fun a => (zmod_stdAddChar_norm q a).le
   have htest := pmfComplexExpectation_sub_norm_le
     ((integerGaussian s hs).map (fun z : ℤ => (z : ZMod q)))
-    (PMF.uniformOfFintype (ZMod q)) ZMod.stdAddChar hnorm
+    (uniformPMF (ZMod q)) ZMod.stdAddChar hnorm
   rw [uniform_zmod_character_zero, sub_zero, pmfComplexExpectation_map _ _ _ hnorm] at htest
   dsimp only [Function.comp_def] at htest
   rw [integerGaussian_character_poisson hs q,
@@ -1474,7 +1474,7 @@ theorem integerGaussian_widthOne_nonuniform (q : ℕ) (hq : 2 ≤ q) :
     let : NeZero q := ⟨by omega⟩
     (459 / 1000 : ℝ) * Real.exp (-Real.pi / (q : ℝ) ^ 2) <
       discreteTotalVariation ((integerGaussian 1 (by norm_num)).map (fun z : ℤ => (z : ZMod q)))
-        (PMF.uniformOfFintype (ZMod q)) := by
+        (uniformPMF (ZMod q)) := by
   let : NeZero q := ⟨by omega⟩
   let : Fact (1 < q) := ⟨by omega⟩
   have h := integerGaussian_modular_distance_lower (by norm_num : (0 : ℝ) < 1) q
@@ -2693,7 +2693,7 @@ theorem product_bound_with_witness {d : ℕ} (f : Fin d → ℝ) (i : Fin d) {a 
   classical
   let s : Finset (Fin d) := Finset.univ.erase i
   have hprod : (∏ k ∈ s, f k) ≤ ∏ _k ∈ s, b :=
-    Finset.prod_le_prod (fun k _ => hf0 k) (fun k _ => hfb k)
+    Finset.prod_le_prod₀ (fun k _ => hf0 k) (fun k _ => hfb k)
   calc
     _ = f i * ∏ k ∈ s, f k := (Finset.mul_prod_erase Finset.univ f (Finset.mem_univ i)).symm
     _ ≤ (a * b) * ∏ _k ∈ s, b := mul_le_mul hfi hprod (Finset.prod_nonneg (fun k _ => hf0 k)) hab
@@ -2719,7 +2719,7 @@ theorem periodicGaussian_column_expectation {R d : ℕ} (p : PMF (Coeff R))
   have hfC : ∀ x, f x ≤ C := by
     intro x
     simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using
-      Finset.prod_le_prod (s := Finset.univ) (fun k _ => (periodicGaussian_pos htpos (g k x)).le)
+      Finset.prod_le_prod₀ (s := Finset.univ) (fun k _ => (periodicGaussian_pos htpos (g k x)).le)
         (fun k _ => periodicGaussian_le_zero htpos (g k x))
   have hsmall : ∀ x ∈ (integerSlab y (1 / t))ᶜ, f x ≤ (1 / 8) * C := by
     intro x hx
@@ -3051,7 +3051,7 @@ theorem independentProduct_expectation_le {α : Type*} {m : ℕ} (p : Fin m → 
     (hC : ∀ i, (∑' x, p i x * f i x) ≤ C i) :
     (∑' z : Fin m → α, independentProduct p z * ∏ i, f i (z i)) ≤ ∏ i, C i := by
   rw [independentProduct_expectation]
-  exact Finset.prod_le_prod' (fun i _ => hC i)
+  exact Finset.prod_le_prod (fun i _ => hC i)
 
 theorem independentProduct_event_all {α : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] {m : ℕ} (p : Fin m → PMF α) (A : Fin m → Set α) :
@@ -3611,7 +3611,7 @@ theorem productGaussian_mgf_ennreal_le {n : ℕ} (y : Fin n → ℝ) (s : ℝ) (
     rw [pmf_ennreal_expectation_eq_ofReal _ _ (fun _ => (Real.exp_pos _).le)
       (summable_integerGaussian_mgf s hs (u * y i))]
     exact ENNReal.ofReal_le_ofReal (integerGaussian_mgf_le s hs (u * y i))
-  apply (Finset.prod_le_prod' (fun i _ => hbound i)).trans_eq
+  apply (Finset.prod_le_prod (fun i _ => hbound i)).trans_eq
   rw [← ENNReal.ofReal_prod_of_nonneg (fun _ _ => (Real.exp_pos _).le), ← Real.exp_sum]
   congr 2
   simp only [← Finset.sum_div, mul_pow, ← Finset.mul_sum]

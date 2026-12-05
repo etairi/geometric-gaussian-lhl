@@ -36,10 +36,10 @@ theorem finite_pmf_expectation_map {α β : Type*} [Fintype α] [Fintype β]
 theorem uniform_surjective_expectation {G H : Type*} [AddGroup G] [AddGroup H]
     [Fintype G] [Fintype H] (f : G →+ H) (hf : Function.Surjective f)
     (w : H → ℝ≥0∞) :
-    (∑ x : G, PMF.uniformOfFintype G x * w (f x)) =
+    (∑ x : G, uniformPMF G x * w (f x)) =
       (Fintype.card H : ℝ≥0∞)⁻¹ * ∑ y : H, w y := by
   rw [finite_pmf_expectation_map, uniform_map_surjective_addHom f hf]
-  simp only [PMF.uniformOfFintype_apply, Finset.mul_sum]
+  simp only [uniformPMF_apply, Finset.mul_sum]
 
 variable {E : Type*} [NormedAddCommGroup E]
 
@@ -119,7 +119,7 @@ theorem uniform_nonzeroCosetMass_expectation {G Q : Type*} [AddGroup G] [AddGrou
     (f : D →+ Q) (hker : ∀ x : D, f x = 0 ↔ (x : E) ∈ L)
     (c : Q → D) (hc : ∀ s, f (c s) = s)
     (g : G →+ Q) (hg : Function.Surjective g) (t : ℝ) :
-    (∑ x : G, PMF.uniformOfFintype G x * nonzeroCosetMass L t (c (g x) : E)) =
+    (∑ x : G, uniformPMF G x * nonzeroCosetMass L t (c (g x) : E)) =
       (Fintype.card Q : ℝ≥0∞)⁻¹ * (gaussianMass t (D : Set E) - 1) := by
   rw [uniform_surjective_expectation g hg (fun s => nonzeroCosetMass L t (c s : E)),
     nonzeroCosetMass_sum_eq L D hLD f hker c hc,
@@ -156,8 +156,8 @@ theorem dotImageMap_surjective (s : Fin n → R) : Function.Surjective (dotImage
   exact ⟨v, Subtype.ext hv⟩
 
 theorem uniform_dotImage [Fintype R] (s : Fin n → R) :
-    (PMF.uniformOfFintype (Fin n → R)).map (dotImageMap s) =
-      PMF.uniformOfFintype (dotImageIdeal s) :=
+    (uniformPMF (Fin n → R)).map (dotImageMap s) =
+      uniformPMF (dotImageIdeal s) :=
   uniform_map_surjective_addHom (dotImageMap s).toAddMonoidHom (dotImageMap_surjective s)
 
 /-- Each column is mapped to its dot product with the fixed residue frequency. -/
@@ -180,8 +180,8 @@ theorem dotImageColumns_surjective (s : Fin n → R) (m : ℕ) :
   exact ⟨fun i j => w j i, funext hw⟩
 
 theorem uniform_dotImageColumns [Fintype R] (s : Fin n → R) (m : ℕ) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) R)).map (dotImageColumns s m) =
-      PMF.uniformOfFintype (Fin m → dotImageIdeal s) :=
+    (uniformPMF (Matrix (Fin n) (Fin m) R)).map (dotImageColumns s m) =
+      uniformPMF (Fin m → dotImageIdeal s) :=
   uniform_map_surjective_addHom (dotImageColumns s m) (dotImageColumns_surjective s m)
 
 variable (K : Type*) [Field K] [NumberField K]
@@ -203,7 +203,7 @@ theorem residueDotIdeal_quotient_card (q : ℕ) (s : Fin n → ResidueRing K q) 
     RingEquiv.ofBijective (Ideal.quotientMap (dotImageIdeal s) (residueMap K q) le_rfl)
       ⟨Ideal.quotientMap_injective, Ideal.quotientMap_surjective Ideal.Quotient.mk_surjective⟩
   rw [← Nat.card_congr e.toEquiv]
-  rfl
+  exact (Ideal.absNorm_eq_natCard _).symm
 
 theorem residueDotIdeal_card_mul_norm {d : ℕ} (b : Basis (Fin d) ℤ (𝓞 K))
     (q : ℕ) [NeZero q] (s : Fin n → ResidueRing K q) :
@@ -248,9 +248,9 @@ theorem residueMatrixEquivMap_surjective (q : ℕ) (σ : 𝓞 K ≃+* 𝓞 K) (n
 
 theorem uniform_automorphism_dotImageColumns (q : ℕ) [NeZero q]
     (σ : 𝓞 K ≃+* 𝓞 K) (s : Fin n → ResidueRing K q) (m : ℕ) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))).map
+    (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))).map
       (fun A => dotImageColumns s m (A.map (residueRingEquiv K q σ))) =
-      PMF.uniformOfFintype (Fin m → dotImageIdeal s) := by
+      uniformPMF (Fin m → dotImageIdeal s) := by
   exact uniform_map_surjective_addHom
     ((dotImageColumns s m).comp (residueMatrixEquivMap K q σ n m))
     ((dotImageColumns_surjective s m).comp (residueMatrixEquivMap_surjective K q σ n m))
@@ -466,7 +466,7 @@ theorem uniform_integralDotCosetMass_expectation (b : Basis (Fin d) ℤ (𝓞 K)
     (q : ℕ) [NeZero q] (σ : 𝓞 K ≃+* 𝓞 K) (s : Fin n → ResidueRing K q)
     (m : ℕ) (a : ℝ) (ha : a ≠ 0) (t : ℝ) :
     (∑ A : Matrix (Fin n) (Fin m) (ResidueRing K q),
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)) A *
+      uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)) A *
         nonzeroCosetMass (scalarCanonicalLattice K b m a ha) t
           ((q : ℝ)⁻¹ • a • canonicalEuclideanEmbedding K b m (integralDotLift K q σ A s))) =
       ((Fintype.card (dotImageIdeal s) : ℝ≥0∞) ^ m)⁻¹ *
@@ -487,7 +487,7 @@ theorem uniform_integralDotCosetMass_expectation (b : Basis (Fin d) ℤ (𝓞 K)
     rw [hv]
   simp_rw [hm]
   rw [finite_pmf_expectation_map, uniform_automorphism_dotImageColumns]
-  simp only [PMF.uniformOfFintype_apply, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow,
+  simp only [uniformPMF_apply, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow,
     ← Finset.mul_sum]
   congr 1
   exact scalarIdealCosetMass_sum K b q (dotImageIdeal s) m a ha t
@@ -496,7 +496,7 @@ theorem uniform_integralDotCosetMass_expectation_power (b : Basis (Fin d) ℤ (�
     (q : ℕ) [NeZero q] (σ : 𝓞 K ≃+* 𝓞 K) (s : Fin n → ResidueRing K q)
     (m : ℕ) (a : ℝ) (ha : a ≠ 0) (t : ℝ) :
     (∑ A : Matrix (Fin n) (Fin m) (ResidueRing K q),
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)) A *
+      uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)) A *
         nonzeroCosetMass (scalarCanonicalLattice K b m a ha) t
           ((q : ℝ)⁻¹ • a • canonicalEuclideanEmbedding K b m (integralDotLift K q σ A s))) =
       ((Fintype.card (dotImageIdeal s) : ℝ≥0∞) ^ m)⁻¹ *
@@ -511,13 +511,13 @@ theorem cyclotomicModularLattice_expected_nonzeroDualMass_le
     (hGram : ∀ i j, canonicalGram K b i j = if i = j then c else 0)
     (q : ℕ) [NeZero q] (r n : ℕ) (t : ℝ) :
     (∑ A : Matrix (Fin n) (Fin r) (ResidueRing K q),
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
+      uniformPMF (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
         nonzeroDualMass (numberFieldModularLattice K b q A) t) ≤
       ∑ s : Fin n → ResidueRing K q, ((Fintype.card (dotImageIdeal s) : ℝ≥0∞) ^ r)⁻¹ *
         (gaussianMass (t * ((q : ℝ)⁻¹ * c⁻¹))
           (idealEuclideanLattice K b (residueDotIdeal K q s) 1 : Set (Euclidean (1 * d))) ^ r - 1) := by
   have h := Finset.sum_le_sum (s := Finset.univ) (fun A _ =>
-    mul_le_mul' (le_refl (PMF.uniformOfFintype (Matrix (Fin n) (Fin r) (ResidueRing K q)) A))
+    mul_le_mul' (le_refl (uniformPMF (Matrix (Fin n) (Fin r) (ResidueRing K q)) A))
       (cyclotomicModularLattice_nonzeroDualMass_le_cosets K N b hc hGram q A t))
   apply h.trans_eq
   simp only [Finset.mul_sum]
@@ -533,7 +533,7 @@ theorem cyclotomicModularLattice_expected_nonzeroDualMass_explicit
     (hGram : ∀ i j, canonicalGram K b i j = if i = j then c else 0)
     (q : ℕ) [NeZero q] (r n ℓ : ℕ) (hℓ : 1 ≤ ℓ) {t : ℝ} (ht : 0 < t) :
     (∑ A : Matrix (Fin n) (Fin r) (ResidueRing K q),
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
+      uniformPMF (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
         nonzeroDualMass (numberFieldModularLattice K b q A) t) ≤
       ∑ s : Fin n → ResidueRing K q, ((Fintype.card (dotImageIdeal s) : ℝ≥0∞) ^ r)⁻¹ *
         ((ENNReal.ofReal (max 1 ((4 * Real.sqrt ℓ /

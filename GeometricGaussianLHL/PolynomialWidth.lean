@@ -1073,7 +1073,7 @@ theorem smoothingParameter_antitone_error_of_exists
     {L : Submodule ℤ E} {ε ε' : ℝ} (hexists : ∃ t, SmoothAt L ε t) (hε : ε ≤ ε') :
     smoothingParameter L ε' ≤ smoothingParameter L ε := by
   apply csInf_le_csInf (show BddBelow {t : ℝ | SmoothAt L ε' t} from ⟨0, fun _ ht => ht.1.le⟩)
-    hexists
+    (show ({t : ℝ | SmoothAt L ε t} : Set ℝ).Nonempty from hexists)
   intro t ht
   exact SmoothAt.mono_error ht hε
 

@@ -196,8 +196,8 @@ set_option backward.isDefEq.respectTransparency false
 
 def weightedTrialLaw {N D : ℕ} [NeZero N] [NeZero D] (weight : Fin N → ℕ) :
     PMF (Option (Fin N)) :=
-  (jointPMF (PMF.uniformOfFintype (Fin N))
-    (fun _ => PMF.uniformOfFintype (Fin D))).map (weightedTrial weight)
+  (jointPMF (uniformPMF (Fin N))
+    (fun _ => uniformPMF (Fin D))).map (weightedTrial weight)
 
 theorem weightedTrialLaw_some {N D : ℕ} [NeZero N] [NeZero D]
     (weight : Fin N → ℕ) (hweight : ∀ i, weight i ≤ D) (i : Fin N) :
@@ -208,12 +208,12 @@ theorem weightedTrialLaw_some {N D : ℕ} [NeZero N] [NeZero D]
   rw [weightedTrialLaw, PMF.map_apply, tsum_fintype, Fintype.sum_prod_type]
   have he (j : Fin N) :
       (∑ c : Fin D, if some i = weightedTrial weight (j, c) then
-        jointPMF (PMF.uniformOfFintype (Fin N))
-          (fun _ => PMF.uniformOfFintype (Fin D)) (j, c) else 0) =
+        jointPMF (uniformPMF (Fin N))
+          (fun _ => uniformPMF (Fin D)) (j, c) else 0) =
       if i = j then (weight j : ℝ≥0∞) * ((N : ℝ≥0∞)⁻¹ * (D : ℝ≥0∞)⁻¹) else 0 := by
     by_cases hij : i = j
     · subst j
-      simp only [jointPMF_apply, PMF.uniformOfFintype_apply, Fintype.card_fin]
+      simp only [jointPMF_apply, uniformPMF_apply, Fintype.card_fin]
       have hpoint (c : Fin D) :
           (if some i = weightedTrial weight (i, c) then
             (N : ℝ≥0∞)⁻¹ * (D : ℝ≥0∞)⁻¹ else 0) =
@@ -326,8 +326,8 @@ def dyadicRejectionLaw {proposalBits acceptanceBits : ℕ}
     (weight : Fin (2 ^ proposalBits) → Costed ℕ) (fallback : Fin (2 ^ proposalBits))
     (fuel : ℕ) : PMF (Fin (2 ^ proposalBits)) :=
   (independentProduct (fun _ : Fin fuel =>
-    jointPMF (PMF.uniformOfFintype (Fin (2 ^ proposalBits)))
-      (fun _ => PMF.uniformOfFintype (Fin (2 ^ acceptanceBits))))).map
+    jointPMF (uniformPMF (Fin (2 ^ proposalBits)))
+      (fun _ => uniformPMF (Fin (2 ^ acceptanceBits))))).map
     (fun tape => (dyadicRejectionRun weight fallback fuel tape).value)
 
 theorem dyadicRejectionLaw_eq {proposalBits acceptanceBits : ℕ}
@@ -2295,8 +2295,8 @@ noncomputable section
 
 def boundedScalarGaussianLaw (data : ScalarGaussianData) (T t q : ℕ) : PMF ℤ :=
   (independentProduct (fun _ : Fin (1024 * T * q) =>
-    jointPMF (PMF.uniformOfFintype (Fin (2 ^ (gaussianRadiusBits data T + 1))))
-      (fun _ => PMF.uniformOfFintype (Fin (2 ^ exponentialPrecision (t + 1)))))).map
+    jointPMF (uniformPMF (Fin (2 ^ (gaussianRadiusBits data T + 1))))
+      (fun _ => uniformPMF (Fin (2 ^ exponentialPrecision (t + 1)))))).map
     (fun tape => (boundedScalarGaussianRun data T t q tape).value)
 
 theorem boundedScalarGaussianLaw_eq (data : ScalarGaussianData) (T t q : ℕ) :
@@ -2665,7 +2665,7 @@ theorem scalarGaussianLaw_proposal_tail (data : ScalarGaussianData) (hdata : dat
   rw [tsum_mul_left] at hsum
   have hsub : (∑' z : {z // z ∉ S}, scalarIdealWeight data.center (2 * data.widthSq) z) ≤
       scalarGaussianPartition data.center (2 * data.widthSq) :=
-    hρ2.tsum_subtype_le _ _ (fun z => (scalarIdealWeight_pos _ _ z).le)
+    hρ2.tsum_subtype_le _ {z | z ∉ S} (fun z => (scalarIdealWeight_pos _ _ z).le)
   have hmass : (∑' z : {z // z ∉ S}, scalarIdealWeight data.center data.widthSq z) ≤
       E * (4 * Real.sqrt data.widthSq) :=
     hsum.trans (mul_le_mul_of_nonneg_left
@@ -2910,8 +2910,8 @@ noncomputable section
 def scalarGaussianSecurityTapeLaw (data : ScalarGaussianData) (s : ℕ) :
     PMF (ScalarGaussianSecurityTape data s) :=
   independentProduct (fun _ : Fin (1024 * (s + 12) * (s + 2)) =>
-    jointPMF (PMF.uniformOfFintype (Fin (2 ^ (gaussianRadiusBits data (s + 12) + 1))))
-      (fun _ => PMF.uniformOfFintype (Fin (2 ^ exponentialPrecision (2 * s + 24 + 1)))))
+    jointPMF (uniformPMF (Fin (2 ^ (gaussianRadiusBits data (s + 12) + 1))))
+      (fun _ => uniformPMF (Fin (2 ^ exponentialPrecision (2 * s + 24 + 1)))))
 
 theorem scalarGaussianRun_law (data : ScalarGaussianData) (s : ℕ) :
     (scalarGaussianSecurityTapeLaw data s).map (fun tape => (scalarGaussianRun data s tape).value) =

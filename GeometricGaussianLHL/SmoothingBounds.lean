@@ -275,7 +275,8 @@ theorem canonicalKernel_normalized_covolume_le (b : Basis (Fin d) ℤ (𝓞 K))
   have h := Real.rpow_le_rpow (LinearMap.normDet_nonneg _)
     (kernelJacobian_le_opNorm_pow (canonicalMatrixMap K b X))
     (show 0 ≤ 1 / ((d * (m - r) : ℕ) : ℝ) by positivity)
-  rw [canonicalPower_finrank K b r, ← Real.rpow_natCast_mul (norm_nonneg _)] at h
+  rw [canonicalPower_finrank K b r,
+    ← Real.rpow_natCast_mul (ContinuousLinearMap.opNorm_nonneg _)] at h
   convert h using 1
   congr 1
   push_cast

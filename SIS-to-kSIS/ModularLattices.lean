@@ -227,8 +227,9 @@ variable (K : Type*) [Field K] [NumberField K] {d m n : ℕ}
 
 theorem residueRing_card (b : Basis (Fin d) ℤ (𝓞 K)) (q : ℕ) :
     Nat.card (ResidueRing K q) = q ^ d := by
-  change Ideal.absNorm (Ideal.span ({(q : 𝓞 K)} : Set (𝓞 K))) = _
-  rw [Ideal.absNorm_span_natCast, Module.finrank_eq_card_basis b, Fintype.card_fin]
+  rw [show Nat.card (ResidueRing K q) = Ideal.absNorm (Ideal.span ({(q : 𝓞 K)} : Set (𝓞 K))) from
+      (Ideal.absNorm_eq_natCard _).symm,
+    Ideal.absNorm_span_natCast, Module.finrank_eq_card_basis b, Fintype.card_fin]
 
 theorem numberFieldModularLattice_covolume_le (b : Basis (Fin d) ℤ (𝓞 K))
     (q : ℕ) [NeZero q] (A : Matrix (Fin n) (Fin m) (ResidueRing K q)) :

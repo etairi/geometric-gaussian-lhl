@@ -1491,7 +1491,7 @@ theorem rationalKernelProjectionMatrix_operator {p q : ℕ}
   have he := congrArg (fun g : Euclidean q →L[ℝ] Euclidean q => g x) hp
   change (Matrix.toEuclideanLin ((rationalRightInverseMatrix A).map (Rat.castHom ℝ)))
     (Matrix.toEuclideanLin (A.map (Rat.castHom ℝ)) x) = f.toLinearMap.kerᗮ.starProjection x at he
-  change Matrix.toEuclideanLin ((1 - rationalRightInverseMatrix A * A).map (Rat.castHom ℝ)) x = _
+  rw [rationalKernelProjectionMatrix, LinearMap.coe_toContinuousLinearMap']
   rw [Matrix.map_sub (Rat.castHom ℝ) (map_sub _), Matrix.map_mul, Matrix.map_one (Rat.castHom ℝ) (map_zero _) (map_one _), map_sub]
   have hI : Matrix.toEuclideanLin (1 : Matrix (Fin q) (Fin q) ℝ) = LinearMap.id := Matrix.toLpLin_one 2
   rw [hI]

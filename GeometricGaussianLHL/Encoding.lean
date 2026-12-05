@@ -1015,10 +1015,10 @@ theorem rationalMatrixCommonDenominator_le_pow {n : ℕ}
     rationalMatrixCommonDenominator A ≤ 2 ^ rationalMatrixMagnitudeBits A := by
   unfold rationalMatrixCommonDenominator rationalMatrixMagnitudeBits
   rw [← Finset.prod_pow_eq_pow_sum]
-  apply Finset.prod_le_prod'
+  apply Finset.prod_le_prod
   intro i _
   rw [← Finset.prod_pow_eq_pow_sum]
-  apply Finset.prod_le_prod'
+  apply Finset.prod_le_prod
   intro j _
   exact (Nat.lt_size_self (A i j).den).le.trans
     (Nat.pow_le_pow_right (by omega) (by unfold rationalMagnitudeBits; omega))

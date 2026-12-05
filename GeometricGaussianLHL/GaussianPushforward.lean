@@ -577,7 +577,7 @@ theorem kernelProjection_comp_adjoint (A : E →L[ℝ] F) :
   have ha := congrArg ContinuousLinearMap.adjoint h
   simpa only [ContinuousLinearMap.adjoint_comp,
     A.toLinearMap.ker.starProjection_isSymmetric.clm_adjoint_eq,
-    map_zero] using ha
+    LinearIsometryEquiv.map_zero] using ha
 
 theorem minimumNormRightInverse_adjoint_comp_projection (A : E →L[ℝ] F)
     (hA : Function.Surjective A) :
@@ -840,6 +840,7 @@ def canonicalEuclideanMatrix (b : Basis (Fin d) ℤ (𝓞 K))
   (canonicalOrthonormalCoordinates K b r).toLinearMap.comp
     ((canonicalMatrixMap K b X).comp (canonicalOrthonormalCoordinates K b m).symm.toLinearMap)
 
+set_option maxRecDepth 8000 in
 theorem canonicalEuclideanMatrix_integer (b : Basis (Fin d) ℤ (𝓞 K))
     (X : Matrix (Fin r) (Fin m) (𝓞 K)) (x : Fin m → 𝓞 K) :
     canonicalEuclideanMatrix K b X (canonicalEuclideanEmbedding K b m x) =

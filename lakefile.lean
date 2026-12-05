@@ -7,8 +7,9 @@ package «geometric-gaussian-lhl-certificate» where
   -- Limit memory use while checking the exact numerical certificates.
   weakLeanArgs := #["-j1"]
 
+-- Mathlib is pinned to its `v4.36.0` tag, the release matching `lean-toolchain`.
 require mathlib from git
-  "https://github.com/leanprover-community/mathlib4.git" @ "e06eff5f95374108acfaf19f1ff7473aa7771df2"
+  "https://github.com/leanprover-community/mathlib4.git" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 
 -- Explicit roots also ensure that every proof module is built independently.
@@ -43,6 +44,8 @@ lean_lib GeometricGaussianLHL where
     `GeometricGaussianLHL.Certificate,
     `GeometricGaussianLHL.Audit
   ]
+  -- Mathlib uses the module system; these files do not.
+  allowNonModules := true
 
 @[default_target]
 lean_lib SISToKSIS where
@@ -68,3 +71,5 @@ lean_lib SISToKSIS where
     `«SIS-to-kSIS».ModularRegularity,
     `«SIS-to-kSIS».FiniteSampling,
     `«SIS-to-kSIS».Audit]
+  -- Mathlib uses the module system; these files do not.
+  allowNonModules := true

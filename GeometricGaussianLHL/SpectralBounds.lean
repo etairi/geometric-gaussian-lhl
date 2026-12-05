@@ -712,7 +712,7 @@ theorem canonicalEuclideanMatrix_norm_le_coefficient (b : Basis (Fin d) ℤ (�
         (‖(realCoefficientMap (ringCoefficientMatrix b X)).toContinuousLinearMap‖ *
           ‖(powerCanonicalEquiv K b m).symm.toContinuousLinearMap‖) :=
       (ContinuousLinearMap.opNorm_comp_le _ _).trans
-        (mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _))
+        (mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (ContinuousLinearMap.opNorm_nonneg _))
     _ ≤ basisAlpha K b * (‖(realCoefficientMap (ringCoefficientMatrix b X)).toContinuousLinearMap‖ *
         basisBeta K b) := by
       gcongr

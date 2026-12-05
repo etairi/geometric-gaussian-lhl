@@ -1104,7 +1104,7 @@ theorem smoothingParameter_lower_of_dual_vector {L : Submodule ℤ E} {ε β : �
     (hexists : ∃ t, SmoothAt L ε t) (hε : 0 < ε) (hβ : 0 < β)
     (v : latticeDual L) (hv : v ≠ 0) (hnorm : ‖(v : E)‖ ≤ β) :
     Real.sqrt (Real.log (2 / ε) / Real.pi) / β ≤ smoothingParameter L ε := by
-  apply le_csInf hexists
+  refine le_csInf (s := {t : ℝ | SmoothAt L ε t}) hexists ?_
   intro t ht
   exact SmoothAt.lower_of_dual_vector ht hε hβ v hv hnorm
 
@@ -1415,7 +1415,7 @@ theorem smoothingParameter_metric_change (T : E →L[ℝ] F) (hT : T ≠ 0)
   have hn : 0 < ‖T‖ := norm_pos_iff.mpr hT
   have hdiv : smoothingParameter (latticeImage T L) ε / ‖T‖ ≤
       smoothingParameter L ε := by
-    apply le_csInf hex
+    refine le_csInf (s := {t : ℝ | SmoothAt L ε t}) hex ?_
     intro t ht
     apply (div_le_iff₀ hn).mpr
     simpa only [mul_comm] using

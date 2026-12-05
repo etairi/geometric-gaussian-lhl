@@ -173,7 +173,7 @@ theorem cyclotomicModularLattice_expected_mass_budget
     (hGram : ∀ i j, canonicalGram K b i j = if i = j then c else 0)
     (q : ℕ) [NeZero q] (r n ℓ : ℕ) (hnr : n ≤ r) (hℓ : 1 ≤ ℓ) {t : ℝ} (ht : 0 < t) :
     (∑ A : Matrix (Fin n) (Fin r) (ResidueRing K q),
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
+      uniformPMF (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
         nonzeroDualMass (numberFieldModularLattice K b q A) t) ≤
       ((ENNReal.ofReal (gaussianRegularityCorrection d ℓ)) ^ r - 1) *
         Fintype.card (Ideal (ResidueRing K q)) +
@@ -206,7 +206,7 @@ theorem cyclotomicModularLattice_expected_mass_split_budget
     (hI : Function.Injective I) (hfac : Ideal.span ({(q : 𝓞 K)} : Set (𝓞 K)) = ∏ j, I j)
     (r n ℓ : ℕ) (hnr : n ≤ r) (hℓ : 1 ≤ ℓ) {t : ℝ} (ht : 0 < t) :
     (∑ A : Matrix (Fin n) (Fin r) (ResidueRing K q),
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
+      uniformPMF (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
         nonzeroDualMass (numberFieldModularLattice K b q A) t) ≤
       ENNReal.ofReal ((gaussianRegularityCorrection d ℓ ^ r - 1) * (2 : ℝ) ^ g +
         (q : ℝ) ^ (d * n) * (gaussianRegularityCorrection d ℓ ^ r *
@@ -310,8 +310,7 @@ theorem prime_le_residueIdeal_norm {q : ℕ} (hq : q.Prime)
   let : NeZero q := ⟨hq.ne_zero⟩
   let : Fintype ((𝓞 K) ⧸ I) := Fintype.ofFinite _
   let : CharP ((𝓞 K) ⧸ I) q := primeIdeal_quotient_charP K hq I hqI
-  change q ≤ Nat.card ((𝓞 K) ⧸ I)
-  rw [Nat.card_eq_fintype_card]
+  rw [Ideal.absNorm_eq_natCard, Nat.card_eq_fintype_card]
   have h := Fintype.card_le_of_injective (ZMod.castHom (dvd_refl q) ((𝓞 K) ⧸ I))
     (ZMod.castHom_injective (n := q) (R := (𝓞 K) ⧸ I))
   simpa only [ZMod.card] using h
@@ -513,7 +512,7 @@ theorem cyclotomicModularLattice_expected_mass_exponential
     (hmr : m ≤ r) (hr : r ≤ 2 * (d * m)) {t : ℝ}
     (ht : modularWidthFloor d m n q ≤ t) :
     (∑ A : Matrix (Fin n) (Fin r) (ResidueRing K q),
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
+      uniformPMF (Matrix (Fin n) (Fin r) (ResidueRing K q)) A *
         nonzeroDualMass (numberFieldModularLattice K b q A) t) ≤
       ENNReal.ofReal (2 * (1 / 2 : ℝ) ^ (d * m)) := by
   have hd := integralBasis_dimension_pos K b
@@ -543,7 +542,7 @@ theorem cyclotomicModularSmoothingFailure_le
   have hexpect := cyclotomicModularLattice_expected_mass_exponential K N b hGram q hq I hI hfac
     m r n hm hD hnr hmr hr ht
   have h := pmf_whitened_smoothing_failure_le
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin r) (ResidueRing K q)))
+    (uniformPMF (Matrix (Fin n) (Fin r) (ResidueRing K q)))
     (numberFieldModularLattice K b q) S.symm.toContinuousLinearMap htpos.le hS
     (modularRegularityError_pos d m) (by
       rw [tsum_fintype]
@@ -765,7 +764,7 @@ theorem paper_SIS_reduction_advantage
     modularGameSuccess K b q (paperHintShape K b m k h₁.ne' h₂.ne') (fun _ => 0)
         adversary (simulatedKSISWins K q β₁) ^ 2 / Real.exp (2 * Real.pi) -
       (δlaw + modularReverseError d m k g + δnorm) ≤
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF (numberFieldMatrixLaw K b k m s₁ h₁.ne')
             (fun X => independentMatrixColumns (sampler X))) adversary)
@@ -828,7 +827,7 @@ theorem powerTwo_polynomial_SIS_reduction_advantage
           (2 * realSecurityError (ell + 4)) εs +
         modularReverseError (2 ^ (a + 1)).totient m k g +
         hintNormFailure k (3 * realSecurityError (ell + 4)) δsp δop εs) ≤
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF (numberFieldMatrixLaw K (cyclotomicIntegralBasis K hζ) k m s₁ h₁.ne')
             (fun X => independentMatrixColumns (sampler X))) adversary)
@@ -880,7 +879,7 @@ theorem powerTwo_constant_SIS_reduction_advantage
           (2 * realSecurityError (ell + 6)) εs +
         modularReverseError (2 ^ (a + 1)).totient m k g +
         hintNormFailure k (3 * realSecurityError (ell + 6)) δsp δop εs) ≤
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF (numberFieldMatrixLaw K (cyclotomicIntegralBasis K hζ) k m s₁ h₁.ne')
             (fun X => independentMatrixColumns (sampler X))) adversary)
@@ -933,7 +932,7 @@ theorem paper_SIS_reduction_advantage_finite_initial
     modularGameSuccess K basis q (paperHintShape K basis m k h₁.ne' h₂.ne') (fun _ => 0)
         adversary (simulatedKSISWins K q β₁) ^ 2 / Real.exp (2 * Real.pi) -
       (δlaw + modularReverseError d m k g + δnorm + (1 / 2 : ℝ) ^ precision) ≤
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF (finiteInitialMatrixLaw K basis widthNum widthDen k m precision)
             (fun X => independentMatrixColumns (sampler X))) adversary)
@@ -1187,8 +1186,8 @@ noncomputable def canonicalResidueMatrixEquiv (b : Basis (Fin d) ℤ O) (q : ℕ
 
 theorem canonicalResidueMatrix_uniform (b : Basis (Fin d) ℤ O) (q : ℕ) [NeZero q]
     [Fintype (O ⧸ Ideal.span ({(q : O)} : Set O))] :
-    (PMF.uniformOfFintype (CanonicalResidueData q (r * d) s)).map (decodedResidueMatrix b q) =
-      PMF.uniformOfFintype (Matrix (Fin r) (Fin s) (O ⧸ Ideal.span ({(q : O)} : Set O))) :=
+    (uniformPMF (CanonicalResidueData q (r * d) s)).map (decodedResidueMatrix b q) =
+      uniformPMF (Matrix (Fin r) (Fin s) (O ⧸ Ideal.span ({(q : O)} : Set O))) :=
   uniform_map_equiv (canonicalResidueMatrixEquiv b q)
 
 theorem canonicalResidueMatrix_reencode (b : Basis (Fin d) ℤ O) (q : ℕ) [NeZero q]
@@ -1229,7 +1228,7 @@ noncomputable section
 
 def EncodedKSISOracle.seedLaw {q d n M k : ℕ} (O : EncodedKSISOracle q d n M k)
     (A : CanonicalResidueData q (n * d) M) (H : GaussianColumnData (M * d) k) : PMF (O.Seed A H) :=
-  PMF.uniformOfFintype _
+  uniformPMF _
 
 def EncodedKSISOracle.callLaw {q d n M k : ℕ} (O : EncodedKSISOracle q d n M k)
     (A : CanonicalResidueData q (n * d) M) (H : GaussianColumnData (M * d) k) : PMF (GaussianColumnData (M * d) 1) :=
@@ -1391,10 +1390,10 @@ theorem encodedReduction_joint_game [NumberField K] [NeZero q] (T : BasisMultipl
     (b : Basis (Fin d) ℤ (𝓞 K)) (hT : T.Represents b) (one : Vector ℤ d)
     (hOne : ∀ l, one.get l = b.equivFun 1 l) (hq : 0 < q)
     (O : EncodedKSISOracle q d n (m + k) k) (a c s : ℕ) (w : ℚ) (p : ℕ) :
-    (jointPMF (PMF.uniformOfFintype (CanonicalResidueData q (n * d) m))
+    (jointPMF (uniformPMF (CanonicalResidueData q (n * d) m))
       (fun B => encodedReductionRunLaw T one hq O B.val a c s w p)).map
         (fun z => (decodedResidueMatrix b q z.1, decodedSISAnswer K b z.2)) =
-      jointPMF (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      jointPMF (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF (finiteInitialMatrixLaw K b a c k m s)
             (fun X => independentMatrixColumns (basisDataHintSampler K b T w p X))) (decodedKSISOracle K b O)) := by
@@ -1696,7 +1695,7 @@ local instance encodedAnswerMeasurable (m : ℕ) : MeasurableSpace (Fin m → �
 def encodedReductionSuccess [NeZero q] (b : Basis (Fin d) ℤ (𝓞 K)) (T : BasisMultiplicationData d)
     (one : Vector ℤ d) (hq : 0 < q) (O : EncodedKSISOracle q d n (m + k) k)
     (a c s : ℕ) (w : ℚ) (p : ℕ) (β : ℝ) : ℝ :=
-  successProbability (PMF.uniformOfFintype (CanonicalResidueData q (n * d) m))
+  successProbability (uniformPMF (CanonicalResidueData q (n * d) m))
     (fun B => encodedReductionRunLaw T one hq O B.val a c s w p)
     (fun B V => IsSISSolution (residueMap K q) (canonicalRingNorm K) β
       (decodedResidueMatrix b q B) (decodedSISAnswer K b V))
@@ -1705,7 +1704,7 @@ theorem encodedReductionSuccess_eq [NeZero q] (b : Basis (Fin d) ℤ (𝓞 K)) (
     (hT : T.Represents b) (one : Vector ℤ d) (hOne : ∀ l, one.get l = b.equivFun 1 l)
     (hq : 0 < q) (O : EncodedKSISOracle q d n (m + k) k) (a c s : ℕ) (w : ℚ) (p : ℕ) (β : ℝ) :
     encodedReductionSuccess K b T one hq O a c s w p β =
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF (finiteInitialMatrixLaw K b a c k m s)
             (fun X => independentMatrixColumns (basisDataHintSampler K b T w p X))) (decodedKSISOracle K b O))

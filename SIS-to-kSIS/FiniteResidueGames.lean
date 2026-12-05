@@ -23,11 +23,11 @@ namespace SISToKSIS
 
 theorem uniform_span_mass {F : Type*} [Field F] [Fintype F]
     {m r : ℕ} (v : Fin r → (Fin m → F)) :
-    (PMF.uniformOfFintype (Fin m → F)).toOuterMeasure
+    (uniformPMF (Fin m → F)).toOuterMeasure
       (Submodule.span F (Set.range v)) ≤
       (Fintype.card F : ℝ≥0∞) ^ r / (Fintype.card F : ℝ≥0∞) ^ m := by
   classical
-  rw [PMF.toOuterMeasure_uniformOfFintype_apply]
+  rw [toOuterMeasure_uniformPMF_apply]
   have hr : Module.finrank F (Submodule.span F (Set.range v)) ≤ r := by
     simpa only [Set.finrank, Fintype.card_fin] using (finrank_range_le_card (R := F) v)
   have hc : Fintype.card (Submodule.span F (Set.range v)) ≤ Fintype.card F ^ r := by
@@ -37,21 +37,21 @@ theorem uniform_span_mass {F : Type*} [Field F] [Fintype F]
   exact ENNReal.div_le_div_right (by exact_mod_cast hc) _
 
 theorem independentProduct_uniform {α : Type*} [Fintype α] [Nonempty α] (k : ℕ) :
-    independentProduct (fun _ : Fin k => PMF.uniformOfFintype α) =
-      PMF.uniformOfFintype (Fin k → α) := by
+    independentProduct (fun _ : Fin k => uniformPMF α) =
+      uniformPMF (Fin k → α) := by
   ext x
   simp [independentProduct_apply, ENNReal.inv_pow]
 
 theorem uniform_linearIndependent_failure {F : Type*} [Field F] [Fintype F]
     (m k : ℕ) :
-    (PMF.uniformOfFintype (Fin k → Fin m → F)).toOuterMeasure
+    (uniformPMF (Fin k → Fin m → F)).toOuterMeasure
       {v | ¬ LinearIndependent F v} ≤
       ENNReal.ofReal ((k : ℝ) * (Fintype.card F : ℝ) ^ (k - 1) /
         (Fintype.card F : ℝ) ^ m) := by
   let δ := (Fintype.card F : ℝ) ^ (k - 1) / (Fintype.card F : ℝ) ^ m
   have hδ : 0 ≤ δ := by positivity
   have h := independentProduct_linearIndependent_failure (id : (Fin m → F) → _)
-    hδ k (fun _ => PMF.uniformOfFintype (Fin m → F)) (by
+    hδ k (fun _ => uniformPMF (Fin m → F)) (by
       intro i r hr v
       have hQ : 1 ≤ (Fintype.card F : ℝ≥0∞) := by
         exact_mod_cast Fintype.card_pos (α := F)
@@ -66,7 +66,7 @@ theorem uniform_linearIndependent_failure {F : Type*} [Field F] [Fintype F]
 
 theorem uniform_linearIndependent_failure_codimension {F : Type*} [Field F] [Fintype F]
     {m k : ℕ} (hkm : k ≤ m) :
-    (PMF.uniformOfFintype (Fin k → Fin m → F)).toOuterMeasure
+    (uniformPMF (Fin k → Fin m → F)).toOuterMeasure
       {v | ¬ LinearIndependent F v} ≤
       ENNReal.ofReal ((k : ℝ) / (Fintype.card F : ℝ) ^ (m - k + 1)) := by
   have h := uniform_linearIndependent_failure (F := F) m k
@@ -85,7 +85,7 @@ theorem uniform_linearIndependent_failure_codimension {F : Type*} [Field F] [Fin
 theorem uniform_quotient_rows_failure {R F : Type*} [AddGroup R] [Field F]
     [Fintype R] [Fintype F] (f : R →+ F) (hf : Function.Surjective f)
     {m n : ℕ} (hnm : n ≤ m) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) R)).toOuterMeasure
+    (uniformPMF (Matrix (Fin n) (Fin m) R)).toOuterMeasure
       {A | ¬ LinearIndependent F (fun i j => f (A i j))} ≤
       ENNReal.ofReal ((n : ℝ) / (Fintype.card F : ℝ) ^ (m - n + 1)) := by
   let fRows := coordinateAddHom (ι := Fin n) (coordinateAddHom (ι := Fin m) f)
@@ -182,15 +182,15 @@ theorem primeResidueMap_surjective (q : ℕ) (I : Ideal (𝓞 K)) (hqI : (q : �
 theorem uniform_prime_rows_failure (q : ℕ) [NeZero q]
     (I : Ideal (𝓞 K)) [I.IsMaximal] (hqI : (q : 𝓞 K) ∈ I)
     {m n : ℕ} (hnm : n ≤ m) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))).toOuterMeasure
+    (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))).toOuterMeasure
       {A | ¬ LinearIndependent ((𝓞 K) ⧸ I) (fun i j => primeResidueMap K q I hqI (A i j))} ≤
       ENNReal.ofReal ((n : ℝ) / (Ideal.absNorm I : ℝ) ^ (m - n + 1)) := by
   let f := primeResidueMap K q I hqI
   have hf : Function.Surjective f := primeResidueMap_surjective K q I hqI
   let : Finite ((𝓞 K) ⧸ I) := Finite.of_surjective f hf
   let : Fintype ((𝓞 K) ⧸ I) := Fintype.ofFinite _
-  have hc : Fintype.card ((𝓞 K) ⧸ I) = Ideal.absNorm I :=
-    Nat.card_eq_fintype_card.symm
+  have hc : Fintype.card ((𝓞 K) ⧸ I) = Ideal.absNorm I := by
+    rw [Ideal.absNorm_eq_natCard, Nat.card_eq_fintype_card]
   have h := uniform_quotient_rows_failure f.toAddMonoidHom hf hnm
   rw [hc] at h
   convert h using 1 <;> rfl
@@ -207,10 +207,10 @@ theorem uniform_public_independence {g m n N : ℕ} (q : ℕ) [NeZero q]
     (I : Fin g → Ideal (𝓞 K)) [∀ j, (I j).IsMaximal]
     (hqI : ∀ j, (q : 𝓞 K) ∈ I j) (hNorm : ∀ j, Ideal.absNorm (I j) = N)
     (hnm : n ≤ m) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))).toOuterMeasure
+    (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))).toOuterMeasure
       {A | ¬ independentPublicAtPrimes K q I hqI A} ≤
       ENNReal.ofReal ((g : ℝ) * n / (N : ℝ) ^ (m - n + 1)) := by
-  let p := PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))
+  let p := uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))
   let δ := (n : ℝ) / (N : ℝ) ^ (m - n + 1)
   have hδ : 0 ≤ δ := by positivity
   have hEach (j : Fin g) : p.toOuterMeasure
@@ -249,7 +249,7 @@ theorem uniform_prime_hint_compatibility {d g m n k : ℕ} (b : Basis (Fin d) �
     (hfac : Ideal.span ({(q : 𝓞 K)} : Set (𝓞 K)) = ∏ j, I j)
     (H : Matrix (Fin (m + k)) (Fin k) (𝓞 K)) (hH : independentHintsAtPrimes K I H)
     (V : Matrix (Fin n) (Fin k) (ResidueRing K q)) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin (m + k)) (ResidueRing K q))).toOuterMeasure
+    (uniformPMF (Matrix (Fin n) (Fin (m + k)) (ResidueRing K q))).toOuterMeasure
       {A | A * H.map (residueMap K q) = V} =
       ((q : ℝ≥0∞) ^ (d * (k * n)))⁻¹ := by
   obtain ⟨L, hL⟩ := independentHintsAtPrimes_leftInverse K q I hI hfac H hH

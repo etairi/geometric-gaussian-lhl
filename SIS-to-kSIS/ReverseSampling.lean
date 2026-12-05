@@ -88,23 +88,23 @@ theorem filteredPMF_eq_of_indicator {α : Type*} [MeasurableSpace α]
 /-- A bijection onto an event realizes exact uniform conditioning. -/
 theorem uniform_filter_equiv {α β : Type*} [Fintype α] [Fintype β]
     [Nonempty α] [Nonempty β] (E : Set β) (e : α ≃ E)
-    (hE : ∃ y ∈ E, y ∈ (PMF.uniformOfFintype β).support) :
-    (PMF.uniformOfFintype α).map (fun a => (e a).val) =
-      (PMF.uniformOfFintype β).filter E hE := by
+    (hE : ∃ y ∈ E, y ∈ (uniformPMF β).support) :
+    (uniformPMF α).map (fun a => (e a).val) =
+      (uniformPMF β).filter E hE := by
   let : MeasurableSpace β := ⊤
   have hα : (0 : ℝ) < Fintype.card α := Nat.cast_pos.mpr Fintype.card_pos
   have hβ : (0 : ℝ) < Fintype.card β := Nat.cast_pos.mpr Fintype.card_pos
   have hi : Function.Injective (fun a => (e a).val) :=
     Subtype.val_injective.comp e.injective
-  apply (filteredPMF_eq_of_indicator (PMF.uniformOfFintype β)
-    ((PMF.uniformOfFintype α).map (fun a => (e a).val)) E hE
+  apply (filteredPMF_eq_of_indicator (uniformPMF β)
+    ((uniformPMF α).map (fun a => (e a).val)) E hE
     (div_pos hα hβ) ?_).symm
   intro y
   by_cases hy : y ∈ E
   · obtain ⟨a, ha⟩ := e.surjective ⟨y, hy⟩
     have he : (e a).val = y := congrArg Subtype.val ha
     rw [Set.indicator_of_mem hy, ← he, pmf_map_injective_apply _ _ hi]
-    simp only [PMF.uniformOfFintype_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+    simp only [uniformPMF_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast]
     field_simp
   · have hz : ∀ a, (e a).val ≠ y := fun a he => hy (he ▸ (e a).property)
     rw [Set.indicator_of_notMem hy, pmf_map_zero_of_not_range _ _ _ hz,

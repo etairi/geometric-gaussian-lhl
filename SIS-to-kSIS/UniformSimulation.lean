@@ -130,12 +130,12 @@ open scoped ENNReal
 
 theorem uniform_map_equiv {α β : Type*} [Fintype α] [Fintype β]
     [Nonempty α] [Nonempty β] (e : α ≃ β) :
-    (PMF.uniformOfFintype α).map e = PMF.uniformOfFintype β := by
+    (uniformPMF α).map e = uniformPMF β := by
   classical
   ext y
   obtain ⟨x, rfl⟩ := e.surjective y
   rw [PMF.map_apply]
-  simp only [e.injective.eq_iff, tsum_ite_eq', PMF.uniformOfFintype_apply,
+  simp only [e.injective.eq_iff, tsum_ite_eq', uniformPMF_apply,
     Fintype.card_congr e]
 
 variable {R M N P : Type*} [CommRing R]
@@ -145,25 +145,25 @@ variable {R M N P : Type*} [CommRing R]
 /-- The final algebraic hybrid in the reverse-sampling argument is an exact equality. -/
 theorem uniform_publicMap (a : N →ₗ[R] M) (r : M →ₗ[R] N)
     [Fintype (M →ₗ[R] P)] [Fintype (AnnihilatingMaps (P := P) a r)] :
-    (PMF.uniformOfFintype (M →ₗ[R] P)).map (publicMapEquiv a r) =
-      PMF.uniformOfFintype (AnnihilatingMaps (P := P) a r) :=
+    (uniformPMF (M →ₗ[R] P)).map (publicMapEquiv a r) =
+      uniformPMF (AnnihilatingMaps (P := P) a r) :=
   uniform_map_equiv (publicMapEquiv a r)
 
 theorem uniform_map_surjective_addHom {G H : Type*} [AddGroup G] [AddGroup H]
     [Fintype G] [Fintype H] (f : G →+ H) (hf : Function.Surjective f) :
-    (PMF.uniformOfFintype G).map f = PMF.uniformOfFintype H := by
+    (uniformPMF G).map f = uniformPMF H := by
   classical
-  let p := (PMF.uniformOfFintype G).map f
+  let p := (uniformPMF G).map f
   have hp (y : H) : p y =
       ((Finset.univ.filter (fun x => f x = y)).card : ℝ≥0∞) / Fintype.card G := by
     rw [PMF.map_apply, tsum_fintype]
-    simp only [PMF.uniformOfFintype_apply]
+    simp only [uniformPMF_apply]
     rw [← Finset.sum_filter]
     simp only [Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv, eq_comm]
   have hc (x y : H) : p x = p y := by
     rw [hp, hp, AddMonoidHom.card_fiber_eq_of_mem_range f (hf x) (hf y)]
   ext y
-  rw [PMF.uniformOfFintype_apply]
+  rw [uniformPMF_apply]
   apply ENNReal.eq_inv_of_mul_eq_one_left
   have he : (∑ x, p x) = (Fintype.card H : ℝ≥0∞) * p y := by
     calc
@@ -192,8 +192,8 @@ open scoped Classical
 
 theorem uniform_publicMatrix [Fintype R] (X : Matrix (Fin k) (Fin m) R)
     (Z : Matrix (Fin m) (Fin k) R) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) R)).map (publicMatrixEquiv X Z) =
-      PMF.uniformOfFintype {A : Matrix (Fin n) (Fin m ⊕ Fin k) R //
+    (uniformPMF (Matrix (Fin n) (Fin m) R)).map (publicMatrixEquiv X Z) =
+      uniformPMF {A : Matrix (Fin n) (Fin m ⊕ Fin k) R //
         A * columnHints X Z = 0} :=
   uniform_map_equiv (publicMatrixEquiv X Z)
 
@@ -217,12 +217,15 @@ theorem uniform_publicMatrix_conditioned [Fintype R]
     (X : Matrix (Fin k) (Fin m) R) (Z : Matrix (Fin m) (Fin k) R)
     (hE : ∃ A : Matrix (Fin n) (Fin (m + k)) R,
       A * (columnHints X Z).submatrix finSumFinEquiv.symm id = 0 ∧
-        A ∈ (PMF.uniformOfFintype (Matrix (Fin n) (Fin (m + k)) R)).support) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) R)).map
+        A ∈ (uniformPMF (Matrix (Fin n) (Fin (m + k)) R)).support) :
+    (uniformPMF (Matrix (Fin n) (Fin m) R)).map
       (fun B => (B * extractionMatrix X Z).submatrix id finSumFinEquiv.symm) =
-      (PMF.uniformOfFintype (Matrix (Fin n) (Fin (m + k)) R)).filter
+      (uniformPMF (Matrix (Fin n) (Fin (m + k)) R)).filter
         {A | A * (columnHints X Z).submatrix finSumFinEquiv.symm id = 0} hE :=
-  uniform_filter_equiv _ (publicMatrixFlatEquiv X Z) hE
+  uniform_filter_equiv
+    {A : Matrix (Fin n) (Fin (m + k)) R |
+      A * (columnHints X Z).submatrix finSumFinEquiv.symm id = 0}
+    (publicMatrixFlatEquiv X Z) hE
 
 
 def publicHintProduct (H : Matrix (Fin m) (Fin k) R) :
@@ -241,8 +244,8 @@ theorem publicHintProduct_surjective (H : Matrix (Fin m) (Fin k) R)
 
 theorem uniform_publicHintProduct [Fintype R] (H : Matrix (Fin m) (Fin k) R)
     (L : Matrix (Fin k) (Fin m) R) (hLH : L * H = 1) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) R)).map (publicHintProduct H) =
-      PMF.uniformOfFintype (Matrix (Fin n) (Fin k) R) :=
+    (uniformPMF (Matrix (Fin n) (Fin m) R)).map (publicHintProduct H) =
+      uniformPMF (Matrix (Fin n) (Fin k) R) :=
   uniform_map_surjective_addHom _ (publicHintProduct_surjective H L hLH)
 
 /-- Exact compatibility mass over any finite commutative ring, from an actual
@@ -250,17 +253,17 @@ left inverse of the hint matrix. -/
 theorem uniform_compatibility_probability [Fintype R]
     (H : Matrix (Fin m) (Fin k) R) (L : Matrix (Fin k) (Fin m) R)
     (hLH : L * H = 1) (V : Matrix (Fin n) (Fin k) R) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) R)).toOuterMeasure {A | A * H = V} =
+    (uniformPMF (Matrix (Fin n) (Fin m) R)).toOuterMeasure {A | A * H = V} =
       ((Fintype.card R : ℝ≥0∞) ^ (k * n))⁻¹ := by
   have h := congrArg (fun p : PMF (Matrix (Fin n) (Fin k) R) => p.toOuterMeasure {V})
     (uniform_publicHintProduct H L hLH)
   rw [PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_apply_singleton,
-    PMF.uniformOfFintype_apply] at h
+    uniformPMF_apply] at h
   have hc : Fintype.card (Matrix (Fin n) (Fin k) R) = Fintype.card R ^ (k * n) := by
     classical
     change Fintype.card (Fin n → Fin k → R) = _
     rw [Fintype.card_fun, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, ← pow_mul]
-  change (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) R)).toOuterMeasure
+  change (uniformPMF (Matrix (Fin n) (Fin m) R)).toOuterMeasure
     {A | A * H = V} = (Fintype.card (Matrix (Fin n) (Fin k) R) : ℝ≥0∞)⁻¹ at h
   simpa only [hc, Nat.cast_pow] using h
 

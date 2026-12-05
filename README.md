@@ -11,10 +11,11 @@ Both libraries share this Lake project.
 ## Requirements
 
 - `elan` and Lake
-- the Lean version in `lean-toolchain` (`v4.34.0-rc2`)
+- the Lean version in `lean-toolchain` (`v4.36.0`), the toolchain of Mathlib's `v4.36.0` tag
 
-Mathlib and its dependencies are pinned in `lake-manifest.json`. Later builds
-can reuse the local `.lake` cache.
+Mathlib is pinned in `lakefile.lean` to its `v4.36.0` tag; it and its
+dependencies are recorded in `lake-manifest.json`. Later builds can reuse the
+local `.lake` cache.
 
 ## Build
 
@@ -98,7 +99,7 @@ docker buildx build --platform linux/arm64 --load \
 
 [`GeometricGaussianLHL/Audit.lean`](GeometricGaussianLHL/Audit.lean) prints the
 axiom dependencies of 2,461 certificate declarations.
-[`SIS-to-kSIS/Audit.lean`](SIS-to-kSIS/Audit.lean) recursively audits 2,958
+[`SIS-to-kSIS/Audit.lean`](SIS-to-kSIS/Audit.lean) recursively audits 2,940
 declarations in the reduction namespace and rejects unexpected axioms.
 Successful audits report only Lean's standard logical foundations:
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -189,11 +190,25 @@ import «SIS-to-kSIS».ModularRegularity
 
 ## Dependencies and Licensing
 
-Mathlib is pinned to commit
-`e06eff5f95374108acfaf19f1ff7473aa7771df2` in `lakefile.lean` and
+Mathlib is pinned to its `v4.36.0` tag, commit
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, in `lakefile.lean` and
 `lake-manifest.json`. It supplies the algebra, analysis, probability, and
 number-field foundations. The SIS-to-kSIS library imports the local
 `GeometricGaussianLHL` library directly.
+
+Mathlib's `v4.36.0` tag replaced `irreducible_def` by `@[no_expose] def` for
+the real-number operations and other definitions, such as
+`MeasureTheory.integral` and `nhds`. These files do not use the module system,
+so they see the bodies, and unification can then unfold real arithmetic into
+Cauchy sequences. [`ConstantWidth.lean`](GeometricGaussianLHL/ConstantWidth.lean),
+[`FiniteInputCertificate.lean`](GeometricGaussianLHL/FiniteInputCertificate.lean),
+[`GaussianFactorization.lean`](SIS-to-kSIS/GaussianFactorization.lean),
+[`GaussianRegularity.lean`](SIS-to-kSIS/GaussianRegularity.lean), and
+[`ModularReverseSampling.lean`](SIS-to-kSIS/ModularReverseSampling.lean)
+therefore begin with `attribute [local irreducible]` declarations that restore
+the previous opacity for that file only. Each lists exactly the definitions of the file's
+imports that were irreducible under the previous Mathlib pin and are not under
+`v4.36.0`. This affects elaboration, not the kernel.
 
 This repository is licensed under Apache License 2.0; see
 [`LICENSE`](LICENSE).

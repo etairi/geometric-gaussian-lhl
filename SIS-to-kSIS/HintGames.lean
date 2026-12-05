@@ -54,7 +54,7 @@ theorem latticeHintLaw_renyiTwo_le (S : Euclidean n ≃L[ℝ] Euclidean n)
     (fun j => shiftedLatticeGaussian_renyiTwo_summable L S (centers j))]
   calc
     _ ≤ ∏ j, Real.exp (2 * Real.pi * ‖S.symm (centers j)‖ ^ 2) := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro j _
         exact tsum_nonneg (fun _ => div_nonneg (sq_nonneg _) ENNReal.toReal_nonneg)
       · intro j _
@@ -165,7 +165,7 @@ def modularGameSuccess {β : Type*} [MeasurableSpace β]
       Matrix (Fin m) (Fin k) (𝓞 K) → PMF β)
     (wins : Matrix (Fin r) (Fin m) (ResidueRing K q) →
       Matrix (Fin m) (Fin k) (𝓞 K) → β → Prop) : ℝ :=
-  ∑ A, (PMF.uniformOfFintype (Matrix (Fin r) (Fin m) (ResidueRing K q)) A).toReal *
+  ∑ A, (uniformPMF (Matrix (Fin r) (Fin m) (ResidueRing K q)) A).toReal *
     successProbability (modularHintLaw K b q A S centers) (adversary A) (wins A)
 
 /-- The centered-to-shifted comparison includes the random public matrix and adversary coins. -/

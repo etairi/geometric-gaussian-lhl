@@ -842,6 +842,7 @@ theorem scalarGramEuclideanIsometry_apply (b : Basis (Fin d) ℤ (𝓞 K)) {c : 
     scalarGramEuclideanIsometry K b hc hGram n x =
       canonicalOrthonormalCoordinates K b n (scalarGramCanonicalIsometry K b hc hGram n x) := rfl
 
+set_option maxRecDepth 8000 in
 theorem canonicalEuclideanMatrix_scalarGram (b : Basis (Fin d) ℤ (𝓞 K))
     {c : ℝ} (hc : 0 < c) (hGram : ∀ i j, canonicalGram K b i j = if i = j then c else 0)
     (X : Matrix (Fin r) (Fin m) (𝓞 K)) (x : Euclidean (m * d)) :
@@ -950,6 +951,7 @@ def canonicalGramEuclideanIsometry (b : Basis (Fin d) ℤ (𝓞 K)) (n : ℕ) :
     Euclidean (n * d) ≃ₗᵢ[ℝ] Euclidean (n * d) :=
   (canonicalGramPowerIsometry K b n).trans (canonicalOrthonormalCoordinates K b n)
 
+set_option maxRecDepth 8000 in
 theorem canonicalEuclideanMatrix_gram_coordinates (b : Basis (Fin d) ℤ (𝓞 K))
     (X : Matrix (Fin r) (Fin m) (𝓞 K)) (x : Euclidean (m * d)) :
     canonicalEuclideanMatrix K b X (canonicalGramEuclideanIsometry K b m x) =

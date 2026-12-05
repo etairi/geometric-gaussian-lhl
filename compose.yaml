@@ -9,4 +9,4 @@ services:
 
 volumes:
   lake-cache:
-    name: geometric-gaussian-lhl_lake-cache-434-rc2
+    name: geometric-gaussian-lhl_lake-cache-436

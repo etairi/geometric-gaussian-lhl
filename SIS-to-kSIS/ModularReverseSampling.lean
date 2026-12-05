@@ -1,5 +1,6 @@
 import «SIS-to-kSIS».FiniteResidueGames
 import «SIS-to-kSIS».SpectralHints
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Reverse sampling for the actual modular hint distributions
@@ -8,6 +9,42 @@ The forward law conditions ambient Gaussian columns on the modular equations.
 The reverse law conditions a uniform public matrix on the same equations.
 Flatness and the exact CRT compatibility count control their distance.
 -/
+
+/-
+Porting note (Lean/Mathlib v4.34.0-rc2 → v4.36.0). Mathlib replaced `irreducible_def` by
+`@[no_expose] def` for the definitions listed below (the real-number operations,
+`MeasureTheory.integral`, `nhds`, `fderiv`, `Complex.exp`, ...). This file is not a `module`, so it
+sees their bodies and they become semireducible here, which changes definitional unfolding relative
+to the version these proofs were written for (e.g. failing unification problems unfold real
+arithmetic down to Cauchy sequences and time out). The `local` attributes below restore the
+previous opacity for this file only: they list exactly the definitions imported here that were
+irreducible under the previous Mathlib pin and are not under `v4.36.0`. No statement or definition
+is affected, and the kernel is not involved.
+-/
+open private Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt Real.le Real.sup
+    Real.inf from
+  Mathlib.Basic.Real.Basic
+attribute [local irreducible] Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt
+    Real.le Real.sup Real.inf
+attribute [local irreducible] AlternatingMap.measure Asymptotics.IsBigO Asymptotics.IsBigOWith
+    Asymptotics.IsLittleO Complex.exp ContinuousLinearMap.nonlinearRightInverseOfSurjective
+    DirectSum.IsInternal.sigmaOrthonormalBasisIndexEquiv
+    DirectSum.IsInternal.subordinateOrthonormalBasis
+    DirectSum.IsInternal.subordinateOrthonormalBasisIndex FractionalIdeal.canonicalEquiv
+    FractionalIdeal.mul FractionalIdeal.spanSingleton FreeAlgebra.lift FreeAlgebra.ι
+    IsFractionRing.inv IsSepClosed.lift IsUnifLocDoublingMeasure.vitaliFamily
+    LinearMap.IsSymmetric.eigenvalues LinearMap.IsSymmetric.eigenvectorBasis LinearMap.det
+    LinearMap.detAux MeasureTheory.AnalyticSet MeasureTheory.L1.integral
+    MeasureTheory.Measure.finiteSpanningSetsInOpen' MeasureTheory.Measure.map
+    MeasureTheory.Measure.pi MeasureTheory.Measure.prod MeasureTheory.Measure.rnDeriv
+    MeasureTheory.Measure.singularPart MeasureTheory.condExp MeasureTheory.integral
+    MeasureTheory.lintegral MeasureTheory.toMeasurable Metric.hausdorffEDist Module.Basis.addHaar
+    Module.rank NormedSpace.exp Orientation.volumeForm PiNat.firstDiff Polynomial.eval₂
+    ProbabilityTheory.IsMeasurableRatCDF.stieltjesFunctionAux ProbabilityTheory.Kernel.compProd
+    ProbabilityTheory.Kernel.parallelComp RatFunc.add RatFunc.div RatFunc.inv RatFunc.liftOn
+    RatFunc.liftOn' RatFunc.mk RatFunc.mul RatFunc.neg RatFunc.one RatFunc.smul RatFunc.sub
+    RatFunc.zero Span.repr StieltjesFunction.measure cfc cfcₙ fderiv fderivWithin finprod finsum
+    lipschitzExtensionConstant nhds stdOrthonormalBasis tangentConeAt tprod
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
@@ -291,34 +328,34 @@ theorem ambientHintLaw_compatibility_lower (b : Basis (Fin d) ℤ (𝓞 K))
   calc
     _ = ∏ _j : Fin k, flatnessRatio ε / (q : ℝ) ^ (d * n) := by
       simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, div_pow, ← pow_mul]
-    _ ≤ _ := Finset.prod_le_prod (fun _ _ => div_nonneg (flatnessRatio_pos hε hεone).le (by positivity))
+    _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => div_nonneg (flatnessRatio_pos hε hεone).le (by positivity))
       (fun j _ => hcol j)
 
 theorem compatiblePublic_support (q : ℕ) [NeZero q]
     (H : Matrix (Fin m) (Fin k) (𝓞 K)) :
     ∃ A : Matrix (Fin n) (Fin m) (ResidueRing K q), compatibleHints K q A H ∧
-      A ∈ (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))).support := by
-  refine ⟨0, ?_, PMF.mem_support_uniformOfFintype 0⟩
+      A ∈ (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))).support := by
+  refine ⟨0, ?_, mem_support_uniformPMF 0⟩
   simp [compatibleHints]
 
 def modularForwardLaw (b : Basis (Fin d) ℤ (𝓞 K)) (q : ℕ) [NeZero q]
     (S : Euclidean (m * d) ≃L[ℝ] Euclidean (m * d))
     (centers : Fin k → Euclidean (m * d)) :
     PMF (Matrix (Fin n) (Fin m) (ResidueRing K q) × Matrix (Fin m) (Fin k) (𝓞 K)) :=
-  jointPMF (PMF.uniformOfFintype _) (fun A => modularHintLaw K b q A S centers)
+  jointPMF (uniformPMF _) (fun A => modularHintLaw K b q A S centers)
 
 def modularReverseLaw (b : Basis (Fin d) ℤ (𝓞 K)) (q : ℕ) [NeZero q]
     (S : Euclidean (m * d) ≃L[ℝ] Euclidean (m * d))
     (centers : Fin k → Euclidean (m * d)) :
     PMF (Matrix (Fin n) (Fin m) (ResidueRing K q) × Matrix (Fin m) (Fin k) (𝓞 K)) :=
-  reverseSampling (PMF.uniformOfFintype _) (ambientHintLaw K b S centers)
+  reverseSampling (uniformPMF _) (ambientHintLaw K b S centers)
     (compatibleHints K q) (compatiblePublic_support K q)
 
 theorem modularForwardLaw_eq_forwardSampling (b : Basis (Fin d) ℤ (𝓞 K))
     (q : ℕ) [NeZero q] (S : Euclidean (m * d) ≃L[ℝ] Euclidean (m * d))
     (centers : Fin k → Euclidean (m * d)) :
     modularForwardLaw (n := n) K b q S centers =
-      forwardSampling (PMF.uniformOfFintype _) (ambientHintLaw K b S centers)
+      forwardSampling (uniformPMF _) (ambientHintLaw K b S centers)
         (compatibleHints K q) (fun A => compatibleHints_support K b q A S centers) := by
   simp only [modularForwardLaw, forwardSampling, ambientHintLaw_condition]
 
@@ -326,7 +363,7 @@ theorem modularForwardLaw_eq_forwardSampling (b : Basis (Fin d) ℤ (𝓞 K))
 regularity estimate must bound from the supplied width window. -/
 def modularSmoothingFailure (b : Basis (Fin d) ℤ (𝓞 K)) (q : ℕ) [NeZero q]
     (S : Euclidean (m * d) ≃L[ℝ] Euclidean (m * d)) (ε : ℝ) : ℝ :=
-  (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))).toMeasure.real
+  (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))).toMeasure.real
     {A | ¬ SmoothAt (latticeImage S.symm.toContinuousLinearMap
       (numberFieldModularLattice K b q A)) ε 1}
 
@@ -354,7 +391,7 @@ theorem paper_reverseSampling_distance {g : ℕ} (b : Basis (Fin d) ℤ (𝓞 K)
   let S := paperHintShape K b m k h₁.ne' h₂.ne'
   let Public := Matrix (Fin n) (Fin (m + k)) (ResidueRing K q)
   let Hints := Matrix (Fin (m + k)) (Fin k) (𝓞 K)
-  let p : PMF Public := PMF.uniformOfFintype _
+  let p : PMF Public := uniformPMF _
   let w : PMF Hints := ambientHintLaw K b S centers
   let v : Public → PMF Hints := fun A => modularHintLaw K b q A S centers
   let G : Set Public := {A | SmoothAt (latticeImage S.symm.toContinuousLinearMap
@@ -455,9 +492,9 @@ def sourcePublicMatrix (q : ℕ)
 
 theorem sourcePublicMatrix_uniform_conditioned (q : ℕ) [NeZero q]
     (z : Matrix (Fin k) (Fin m) (𝓞 K) × Matrix (Fin m) (Fin k) (𝓞 K)) :
-    (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))).map
+    (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))).map
       (sourcePublicMatrix K q z) =
-      (PMF.uniformOfFintype (Matrix (Fin n) (Fin (m + k)) (ResidueRing K q))).filter
+      (uniformPMF (Matrix (Fin n) (Fin (m + k)) (ResidueRing K q))).filter
         {A | compatibleHints K q A (generatedColumnMatrix K z)}
         (compatiblePublic_support K q (generatedColumnMatrix K z)) := by
   have he : (generatedColumnMatrix K z).map (residueMap K q) =
@@ -470,7 +507,7 @@ theorem sourcePublicMatrix_uniform_conditioned (q : ℕ) [NeZero q]
   simp only [compatibleHints, he] at hE
   have h := uniform_publicMatrix_conditioned
     (z.1.map (residueMap K q)) (z.2.map (residueMap K q)) hE
-  change (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))).map
+  change (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))).map
     (fun B => (B * (extractionMatrix z.1 z.2).map (residueMap K q)).submatrix
       id finSumFinEquiv.symm) = _
   rw [extractionMatrix_map]
@@ -481,16 +518,16 @@ def sourceSimulationLaw (q : ℕ) [NeZero q]
     (p : PMF (Matrix (Fin k) (Fin m) (𝓞 K) × Matrix (Fin m) (Fin k) (𝓞 K))) :
     PMF (Matrix (Fin n) (Fin (m + k)) (ResidueRing K q) ×
       Matrix (Fin (m + k)) (Fin k) (𝓞 K)) :=
-  (jointPMF p (fun _ => PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))).map
+  (jointPMF p (fun _ => uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))).map
     (fun z => (sourcePublicMatrix K q z.1 z.2, generatedColumnMatrix K z.1))
 
 theorem sourceSimulationLaw_eq_reverseSampling (q : ℕ) [NeZero q]
     (p : PMF (Matrix (Fin k) (Fin m) (𝓞 K) × Matrix (Fin m) (Fin k) (𝓞 K))) :
     sourceSimulationLaw (n := n) K q p =
-      reverseSampling (PMF.uniformOfFintype _)
+      reverseSampling (uniformPMF _)
         (p.map (generatedColumnMatrix K)) (compatibleHints K q) (compatiblePublic_support K q) := by
-  let w := PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))
-  let C := fun H : Matrix (Fin (m + k)) (Fin k) (𝓞 K) => (PMF.uniformOfFintype (Matrix (Fin n) (Fin (m + k)) (ResidueRing K q))).filter
+  let w := uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))
+  let C := fun H : Matrix (Fin (m + k)) (Fin k) (𝓞 K) => (uniformPMF (Matrix (Fin n) (Fin (m + k)) (ResidueRing K q))).filter
     {A | compatibleHints K q A H} (compatiblePublic_support K q H)
   have hC (z) : w.map (sourcePublicMatrix K q z) = C (generatedColumnMatrix K z) :=
     sourcePublicMatrix_uniform_conditioned K q z
@@ -622,14 +659,14 @@ def extractionCoupledLaw (q : ℕ) [NeZero q]
     (p : PMF (Matrix (Fin k) (Fin m) (𝓞 K) × Matrix (Fin m) (Fin k) (𝓞 K)))
     (adversary : Matrix (Fin n) (Fin (m + k)) (ResidueRing K q) →
       Matrix (Fin (m + k)) (Fin k) (𝓞 K) → PMF (Fin m ⊕ Fin k → 𝓞 K)) :=
-  jointPMF (jointPMF p (fun _ => PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q))))
+  jointPMF (jointPMF p (fun _ => uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q))))
     (fun z => adversary (sourcePublicMatrix K q z.1 z.2) (generatedColumnMatrix K z.1))
 
 theorem reductionAdversary_joint_law (q : ℕ) [NeZero q]
     (p : PMF (Matrix (Fin k) (Fin m) (𝓞 K) × Matrix (Fin m) (Fin k) (𝓞 K)))
     (adversary : Matrix (Fin n) (Fin (m + k)) (ResidueRing K q) →
       Matrix (Fin (m + k)) (Fin k) (𝓞 K) → PMF (Fin m ⊕ Fin k → 𝓞 K)) :
-    jointPMF (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+    jointPMF (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
       (reductionAdversary K q p adversary) =
       (extractionCoupledLaw K q p adversary).map
         (fun z => (z.1.2, extractedVector K z.1.1 z.2)) := by
@@ -708,7 +745,7 @@ theorem reductionAdversary_success_coupled (q : ℕ) [NeZero q]
     (p : PMF (Matrix (Fin k) (Fin m) (𝓞 K) × Matrix (Fin m) (Fin k) (𝓞 K)))
     (adversary : Matrix (Fin n) (Fin (m + k)) (ResidueRing K q) →
       Matrix (Fin (m + k)) (Fin k) (𝓞 K) → PMF (Fin m ⊕ Fin k → 𝓞 K)) (β : ℝ) :
-    successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+    successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
       (reductionAdversary K q p adversary)
       (IsSISSolution (residueMap K q) (canonicalRingNorm K) β) =
       (extractionCoupledLaw K q p adversary).toMeasure.real
@@ -731,7 +768,7 @@ theorem reductionAdversary_success_loss (q : ℕ) [NeZero q]
         ENNReal.ofReal δnorm) :
     successProbability (sourceSimulationLaw (n := n) K q p)
       (fun z => adversary z.1 z.2) (fun z => simulatedKSISWins K q β₁ z.1 z.2) - δnorm ≤
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q p adversary)
         (IsSISSolution (residueMap K q) (canonicalRingNorm K) β₀) := by
   let bad := {z : Matrix (Fin k) (Fin m) (𝓞 K) × Matrix (Fin m) (Fin k) (𝓞 K) |
@@ -781,10 +818,10 @@ theorem reductionAdversary_success_block_error (q : ℕ) [NeZero q]
     (adversary : Matrix (Fin n) (Fin (m + k)) (ResidueRing K q) →
       Matrix (Fin (m + k)) (Fin k) (𝓞 K) → PMF (Fin m ⊕ Fin k → 𝓞 K))
     (β : ℝ) {ε : ℝ} (hp : discreteTotalVariation p p' ≤ ε) :
-    successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+    successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q p adversary)
         (IsSISSolution (residueMap K q) (canonicalRingNorm K) β) -
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q p' adversary)
         (IsSISSolution (residueMap K q) (canonicalRingNorm K) β) ≤ ε := by
   rw [reductionAdversary_success_coupled, reductionAdversary_success_coupled]
@@ -803,11 +840,11 @@ theorem reductionAdversary_success_initial_error (q : ℕ) [NeZero q]
     (adversary : Matrix (Fin n) (Fin (m + k)) (ResidueRing K q) →
       Matrix (Fin (m + k)) (Fin k) (𝓞 K) → PMF (Fin m ⊕ Fin k → 𝓞 K))
     (β : ℝ) {ε : ℝ} (hp : discreteTotalVariation p p' ≤ ε) :
-    successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+    successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF p (fun X => independentMatrixColumns (sampler X))) adversary)
         (IsSISSolution (residueMap K q) (canonicalRingNorm K) β) -
-      successProbability (PMF.uniformOfFintype (Matrix (Fin n) (Fin m) (ResidueRing K q)))
+      successProbability (uniformPMF (Matrix (Fin n) (Fin m) (ResidueRing K q)))
         (reductionAdversary K q
           (jointPMF p' (fun X => independentMatrixColumns (sampler X))) adversary)
         (IsSISSolution (residueMap K q) (canonicalRingNorm K) β) ≤ ε := by

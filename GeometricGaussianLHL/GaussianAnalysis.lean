@@ -903,7 +903,7 @@ theorem thetaIntegrand_near_origin {R M : ℕ} (A : Matrix (Fin R) (Fin M) ℤ)
     thetaIntegrand A t y ≤ ∏ j : Fin M,
         (Real.exp (-Real.pi * t ^ 2 * (realCoefficientMap A.transpose y j) ^ 2) *
           (1 + 3 * Real.exp (-Real.pi * t ^ 2 / 2))) := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro j _
         exact (periodicGaussian_pos (by linarith) _).le
       · intro j _
@@ -1020,8 +1020,9 @@ theorem nonzeroDualMass_smoothingParameter_le {L : Submodule ℤ E} {ε : ℝ}
     (hexists : ∃ t, SmoothAt L ε t) :
     nonzeroDualMass L (smoothingParameter L ε) ≤ ENNReal.ofReal ε := by
   have hcl : smoothingParameter L ε ∈ closure {t : ℝ | SmoothAt L ε t} :=
-    csInf_mem_closure hexists ⟨0, fun _ ht => ht.1.le⟩
-  exact (closure_minimal (fun _ ht => ht.2) (nonzeroDualMass_sublevel_closed L ε)) hcl
+    csInf_mem_closure (s := {t : ℝ | SmoothAt L ε t}) hexists ⟨0, fun _ ht => ht.1.le⟩
+  exact (closure_minimal (s := {t : ℝ | SmoothAt L ε t}) (fun _ ht => ht.2)
+    (nonzeroDualMass_sublevel_closed L ε)) hcl
 
 /-- Equality with a positive smoothing parameter is allowed. -/
 theorem smoothAt_of_smoothingParameter_le_of_exists {L : Submodule ℤ E} {ε t : ℝ}
@@ -1089,7 +1090,7 @@ theorem operatorColumnFactor_le {R d : ℕ}
     (T : Fin d → Euclidean R →ₗ[ℝ] Euclidean R) {t : ℝ} (ht : 0 < t)
     (y : Euclidean R) (x : Coeff R) : operatorColumnFactor T t y x ≤ periodicGaussian t 0 ^ d := by
   simpa only [operatorColumnFactor, Finset.prod_const, Finset.card_univ, Fintype.card_fin] using
-    Finset.prod_le_prod (s := Finset.univ) (fun k _ => (periodicGaussian_pos ht
+    Finset.prod_le_prod₀ (s := Finset.univ) (fun k _ => (periodicGaussian_pos ht
       (inner ℝ y (T k (integerEmbedding R x)))).le)
       (fun k _ => periodicGaussian_le_zero ht (inner ℝ y (T k (integerEmbedding R x))))
 
@@ -1362,7 +1363,7 @@ theorem thetaIntegrand_le_zero {R M : ℕ} (A : Matrix (Fin R) (Fin M) ℤ)
     thetaIntegrand A t y ≤ periodicGaussian t 0 ^ M := by
   calc
     thetaIntegrand A t y ≤ ∏ _ : Fin M, periodicGaussian t 0 := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro j _
         exact (periodicGaussian_pos ht _).le
       · intro j _
@@ -1613,7 +1614,6 @@ theorem centeredCell_ae_eq_centeredUnitCube (R : ℕ) :
   have hall : ∀ᵐ y : Euclidean R, ∀ i, y i ≠ (1 / 2 : ℝ) :=
     ae_all_iff.mpr hface
   filter_upwards [hall] with y hy
-  apply propext
   rw [mem_centeredCell_iff]
   change (∀ i, -(1 / 2 : ℝ) ≤ y i ∧ y i < 1 / 2) ↔ ∀ i, |y i| ≤ 1 / 2
   constructor
@@ -1948,7 +1948,7 @@ theorem ellipsoidPartition_uniform_bound (S : Euclidean R ≃L[ℝ] Euclidean R)
     _ = ∏ i, periodicGaussian (1 / B) (c i) :=
       shifted_coefficient_gaussian_tsum (one_div_pos.mpr hB) c
     _ ≤ ∏ _ : Fin R, periodicGaussian (1 / B) 0 := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro i _; exact (periodicGaussian_pos (one_div_pos.mpr hB) (c i)).le
       · intro i _; exact periodicGaussian_le_zero (one_div_pos.mpr hB) (c i)
     _ = _ := by simp
@@ -2663,7 +2663,6 @@ theorem centeredCell_ae_eq_centeredIocCell (n : ℕ) :
   have hlo := ae_all_iff.mpr (fun i : Fin n => hface i (-(1 / 2 : ℝ)))
   have hhi := ae_all_iff.mpr (fun i : Fin n => hface i (1 / 2 : ℝ))
   filter_upwards [hlo, hhi] with x hxlo hxhi
-  apply propext
   rw [mem_centeredCell_iff]
   change (∀ i, -(1 / 2 : ℝ) ≤ x i ∧ x i < 1 / 2) ↔
     ∀ i, -(1 / 2 : ℝ) < x i ∧ x i ≤ 1 / 2

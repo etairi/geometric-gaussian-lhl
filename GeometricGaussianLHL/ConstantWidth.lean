@@ -32,6 +32,7 @@ import Mathlib.Data.List.Enum
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.TrapezoidalRule
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Constant-width smoothing theorems
@@ -56,6 +57,42 @@ This module collects the following proof sections, in dependency order.
 - The numerical power-of-two pinned smoothing bounds (`PowerTwoPinned`).
 - Constant-width asymptotics uniformly in the field degree (`ConstantWidthAsymptotic`).
 -/
+
+/-
+Porting note (Lean/Mathlib v4.34.0-rc2 → v4.36.0). Mathlib replaced `irreducible_def` by
+`@[no_expose] def` for the definitions listed below (the real-number operations,
+`MeasureTheory.integral`, `nhds`, `fderiv`, `Complex.exp`, ...). This file is not a `module`, so it
+sees their bodies and they become semireducible here, which changes definitional unfolding relative
+to the version these proofs were written for (e.g. failing unification problems unfold real
+arithmetic down to Cauchy sequences and time out). The `local` attributes below restore the
+previous opacity for this file only: they list exactly the definitions imported here that were
+irreducible under the previous Mathlib pin and are not under `v4.36.0`. No statement or definition
+is affected, and the kernel is not involved.
+-/
+open private Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt Real.le Real.sup
+    Real.inf from
+  Mathlib.Basic.Real.Basic
+attribute [local irreducible] Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt
+    Real.le Real.sup Real.inf
+attribute [local irreducible] AlternatingMap.measure Asymptotics.IsBigO Asymptotics.IsBigOWith
+    Asymptotics.IsLittleO Complex.exp ContinuousLinearMap.nonlinearRightInverseOfSurjective
+    DirectSum.IsInternal.sigmaOrthonormalBasisIndexEquiv
+    DirectSum.IsInternal.subordinateOrthonormalBasis
+    DirectSum.IsInternal.subordinateOrthonormalBasisIndex FractionalIdeal.canonicalEquiv
+    FractionalIdeal.mul FractionalIdeal.spanSingleton FreeAlgebra.lift FreeAlgebra.ι
+    IsFractionRing.inv IsSepClosed.lift IsUnifLocDoublingMeasure.vitaliFamily
+    LinearMap.IsSymmetric.eigenvalues LinearMap.IsSymmetric.eigenvectorBasis LinearMap.det
+    LinearMap.detAux MeasureTheory.AnalyticSet MeasureTheory.L1.integral
+    MeasureTheory.Measure.finiteSpanningSetsInOpen' MeasureTheory.Measure.map
+    MeasureTheory.Measure.pi MeasureTheory.Measure.prod MeasureTheory.Measure.rnDeriv
+    MeasureTheory.Measure.singularPart MeasureTheory.condExp MeasureTheory.integral
+    MeasureTheory.lintegral MeasureTheory.toMeasurable Metric.hausdorffEDist Module.Basis.addHaar
+    Module.rank NormedSpace.exp Orientation.volumeForm PiNat.firstDiff Polynomial.eval₂
+    ProbabilityTheory.IsMeasurableRatCDF.stieltjesFunctionAux ProbabilityTheory.Kernel.compProd
+    ProbabilityTheory.Kernel.parallelComp RatFunc.add RatFunc.div RatFunc.inv RatFunc.liftOn
+    RatFunc.liftOn' RatFunc.mk RatFunc.mul RatFunc.neg RatFunc.one RatFunc.smul RatFunc.sub
+    RatFunc.zero Span.repr StieltjesFunction.measure cfc cfcₙ fderiv fderivWithin finprod finsum
+    lipschitzExtensionConstant nhds stdOrthonormalBasis tangentConeAt tprod
 
 section ProductGaussianUnitShift
 
@@ -201,7 +238,7 @@ theorem norm_prod_sub_prod_le_symmetric {ι : Type*} [DecidableEq ι]
     have hci : 0 ≤ c i := hai.trans haci
     have hprod : ‖∏ j ∈ s, b j‖ ≤ ∏ j ∈ s, c j := by
       rw [norm_prod]
-      exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) hbs
+      exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) hbs
     have hanorm : ‖∏ j ∈ s, (a j : ℂ)‖ = ∏ j ∈ s, a j := by
       rw [norm_prod]
       apply Finset.prod_congr rfl
@@ -213,7 +250,7 @@ theorem norm_prod_sub_prod_le_symmetric {ι : Type*} [DecidableEq ι]
       apply Finset.sum_le_sum
       intro j hj
       apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-      exact Finset.prod_le_prod (fun k hk => has k (Finset.mem_of_mem_erase hk))
+      exact Finset.prod_le_prod₀ (fun k hk => has k (Finset.mem_of_mem_erase hk))
         (fun k hk => hacs k (Finset.mem_of_mem_erase hk))
     have hidentity :
         (2 : ℂ) * (b i * (∏ j ∈ s, b j) - (a i : ℂ) * (∏ j ∈ s, (a j : ℂ))) =
@@ -1101,7 +1138,7 @@ theorem norm_charFun_product_sum_le_exp_cubic {ι : Type*} [Fintype ι]
   calc
     _ ≤ ∏ i, Real.exp (-(∫ x, x ^ 2 ∂μ i) * t ^ 2 / 2 +
         (49581 / 250000 : ℝ) * (∫ x, |x| ^ 3 ∂μ i) * |t| ^ 3) :=
-      Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+      Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
         (fun i _ => norm_charFun_le_exp_thirdMoment (μ i) (hm i) (hmean i) t)
     _ = _ := by
       rw [← Real.exp_sum]
@@ -1208,7 +1245,7 @@ theorem norm_charFun_product_sum_le_of_quadratic_cubic_majorant
   calc
     _ ≤ ∏ i, Real.exp (-a * (∫ x, x ^ 2 ∂μ i) * t ^ 2 +
         2 * κ * (∫ x, |x| ^ 3 ∂μ i) * |t| ^ 3) :=
-      Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun i _ => hsingle i)
+      Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => hsingle i)
     _ = _ := by
       rw [← Real.exp_sum]
       congr 1
@@ -1638,7 +1675,7 @@ private theorem integral_unit_piecewise {E : Type*} [NormedAddCommGroup E]
   classical
   have hi (l r : ℝ) : IntervalIntegrable (fun u => if u ≤ p then f u else g u) volume l r := by
     apply (intervalIntegrable_iff').2
-    exact Integrable.piecewise measurableSet_Iic
+    exact Integrable.piecewise measurableSet_Iic.nullMeasurableSet
       (hf.continuousOn.integrableOn_compact isCompact_uIcc).integrableOn
       (hg.continuousOn.integrableOn_compact isCompact_uIcc).integrableOn
   rw [← intervalIntegral.integral_add_adjacent_intervals (hi 0 p) (hi p 1)]
@@ -3003,7 +3040,7 @@ theorem norm_charFun_product_erase_le {ι : Type*} [Fintype ι] [DecidableEq ι]
   calc
     _ ≤ ∏ j ∈ Finset.univ.erase i,
         Real.exp (-v j * t ^ 2 / 2 + (49581 / 250000 : ℝ) * b j * t ^ 3) := by
-      apply Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+      apply Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
       intro j _
       simpa only [abs_of_nonneg ht] using norm_charFun_le_exp_thirdMoment (μ j) (hm j) (hmean j) t
     _ = Real.exp (-(1 - v i) * t ^ 2 / 2 +
@@ -9406,8 +9443,9 @@ theorem berryEsseenExpCodeUpper_correct (a : ℤ) (ha : a < 2^80) :
     have h' := div_le_div_of_nonneg_right hround (by norm_num : (0:ℝ) ≤ 2^100)
     convert! h' using 1
     have hdR : (0:ℝ) < 2^80-(a:ℝ) := by exact_mod_cast hd
+    have hdR2 : (2:ℝ)^80 - a ≠ 0 := hdR.ne'
     norm_num at hdR
-    field_simp [hdR.ne']
+    field_simp [hdR.ne', sub_ne_zero.mpr hdR.ne', hdR2]
     ring
   have hp := berryEsseenPowTwoUp_correct (a := (2^100*2^80)/((2^80:ℤ)-a).toNat+1)
     (by norm_num : 0 < (2:ℕ)^100) 40
@@ -16831,14 +16869,14 @@ theorem BerryEsseenNumericalRow.boxCurve_convex (r : BerryEsseenNumericalRow)
     nlinarith only [ht]
   have hL := (berryEsseenNormalizedLow_convex (h := 1/2000) (p := (berryEsseenPiInterval.lo:ℝ))
     hUR (by norm_num) (by norm_num [berryEsseenPiInterval])
-    (he ((r.frequency*(1/2000))^2/8)) hQ0 hQ hk hc (fun i => (berryEsseenRawKernelUpper i:ℝ)) _ hK hG).subset
+    (he ((r.frequency*(1/2000))^2/8)) hQ0 hQ hk hc (fun i => (berryEsseenRawKernelUpper i:ℝ)) _ hK hG).subset (s := Icc (r.lower:ℝ) (r.upper:ℝ))
       (fun q hq => ⟨hloR.le.trans hq.1,hq.2⟩) (convex_Icc (r.lower:ℝ) (r.upper:ℝ))
   have hH := (berryEsseenNormalizedHigh_convex (h := 1/2000) (r.frequency:ℝ) (by norm_num) (he ((r.frequency*(1/2000))^2/4))
     2000 r.cutoff (fun i => (berryEsseenRawKernelUpper i:ℝ)) hK
-    (berryEsseenSelectedPhaseFast (r.upper^3) r.frequency (1/2000))).subset
+    (berryEsseenSelectedPhaseFast (r.upper^3) r.frequency (1/2000))).subset (s := Icc (r.lower:ℝ) (r.upper:ℝ))
       (fun q hq => hloR.trans_le hq.1) (convex_Icc (r.lower:ℝ) (r.upper:ℝ))
   have hR0 : (0:ℝ)≤r.boxRemainder := by exact_mod_cast r.boxRemainder_nonneg hU.le
-  have hR := (berryEsseen_inverse_cube_convex.smul hR0).subset
+  have hR := (berryEsseen_inverse_cube_convex.smul hR0).subset (s := Icc (r.lower:ℝ) (r.upper:ℝ))
     (fun q hq => hloR.trans_le hq.1) (convex_Icc (r.lower:ℝ) (r.upper:ℝ))
   apply ((hL.add hH).add hR).congr
   intro q hq
@@ -17199,7 +17237,7 @@ theorem berryEsseen_independent_sum_law {Ω ι : Type*} [MeasurableSpace Ω] [Fi
     P.map (fun w => ∑ i,X i w)=
       (Measure.pi (fun i => P.map (X i))).map (fun z => ∑ i,z i) := by
   rw [← iIndepFun.map_fun_eq_pi_map hX hind,
-    AEMeasurable.map_map_of_aemeasurable (by fun_prop) (aemeasurable_pi_lambda _ hX)]
+    AEMeasurable.map_map_of_aemeasurable (by fun_prop) (AEMeasurable.of_eval hX)]
   rfl
 
 /-- The variance-scaled theorem applies to independent summands on any probability space. -/
@@ -18505,7 +18543,7 @@ theorem nonnegative_product_le_witness {d : ℕ} (f : Fin d → ℝ) (i : Fin d)
     (∏ j, f j) ≤ f i * C ^ (d - 1) := by
   classical
   rw [← Finset.mul_prod_erase Finset.univ f (Finset.mem_univ i)]
-  have h := Finset.prod_le_prod (s := Finset.univ.erase i) (fun j _ => hf j) (fun j _ => hC j)
+  have h := Finset.prod_le_prod₀ (s := Finset.univ.erase i) (fun j _ => hf j) (fun j _ => hC j)
   have hc : (∏ _j ∈ Finset.univ.erase i, C) = C ^ (d - 1) := by
     simp only [Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ i),
       Finset.card_univ, Fintype.card_fin]
@@ -18526,7 +18564,7 @@ theorem periodicGaussian_block_contraction {α : Type*} {d : ℕ} (p : PMF α)
     (fun _ => Finset.prod_nonneg (fun _ _ => (periodicGaussian_pos htpos _).le))
     (C := C ^ d) (fun x => by
       simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using
-        Finset.prod_le_prod (s := (Finset.univ : Finset (Fin d)))
+        Finset.prod_le_prod₀ (s := (Finset.univ : Finset (Fin d)))
           (f := fun j => periodicGaussian t (g j x)) (g := fun _ => C)
           (fun _ _ => (periodicGaussian_pos htpos _).le)
           (fun _ _ => periodicGaussian_le_zero htpos _))

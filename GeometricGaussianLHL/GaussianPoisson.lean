@@ -305,7 +305,7 @@ theorem nonzeroDualMass_whitenedIntegerLattice (S : Euclidean n ≃L[ℝ] Euclid
   simp only [he, ellipsoidDualWeight]
   split_ifs
   · exact ENNReal.ofReal_zero.symm
-  · congr 1
+  · refine congrArg ENNReal.ofReal ?_
     rw [ellipsoidWeight, sub_zero]
     change gaussianWeight 1 ((inverseAdjointEquiv S.symm) (integerEmbedding n z)) =
       gaussianWeight 1 ((inverseAdjointEquiv S).symm (integerEmbedding n z))

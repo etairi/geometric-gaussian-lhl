@@ -1,6 +1,7 @@
 import «SIS-to-kSIS».FiniteSampling
 import «SIS-to-kSIS».GaussianWidths
 import «SIS-to-kSIS».BlockAlgebra
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Coordinate factorizations and sequential Gaussian sampling laws
@@ -24,6 +25,41 @@ and finite conditional tapes generate both hint blocks, with polynomial arithmet
 sizes. Stored ring multiplication, block assembly, and modular reduction then construct the
 adversary inputs and cache the exact extraction matrix, with uniform polynomial declared costs.
 -/
+
+/-
+Porting note (Lean/Mathlib v4.34.0-rc2 → v4.36.0). Mathlib replaced `irreducible_def` by
+`@[no_expose] def` for the definitions listed below (the real-number operations,
+`MeasureTheory.integral`, `nhds`, `fderiv`, `Complex.exp`, ...). This file is not a `module`, so it
+sees their bodies and they become semireducible here, which changes definitional unfolding relative
+to the version these proofs were written for (e.g. failing unification problems unfold real
+arithmetic down to Cauchy sequences and time out). The `local` attributes below restore the
+previous opacity for this file only: they list exactly the definitions imported here that were
+irreducible under the previous Mathlib pin and are not under `v4.36.0`. No statement or definition
+is affected, and the kernel is not involved.
+-/
+open private Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt Real.le Real.sup
+    Real.inf from
+  Mathlib.Basic.Real.Basic
+attribute [local irreducible] Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt
+    Real.le Real.sup Real.inf
+attribute [local irreducible] AlternatingMap.measure Asymptotics.IsBigO Asymptotics.IsBigOWith
+    Asymptotics.IsLittleO Complex.exp ContinuousLinearMap.nonlinearRightInverseOfSurjective
+    DirectSum.IsInternal.sigmaOrthonormalBasisIndexEquiv
+    DirectSum.IsInternal.subordinateOrthonormalBasis
+    DirectSum.IsInternal.subordinateOrthonormalBasisIndex FractionalIdeal.canonicalEquiv
+    FractionalIdeal.mul FractionalIdeal.spanSingleton FreeAlgebra.lift FreeAlgebra.ι
+    IsFractionRing.inv IsSepClosed.lift LinearMap.IsSymmetric.eigenvalues
+    LinearMap.IsSymmetric.eigenvectorBasis LinearMap.det LinearMap.detAux MeasureTheory.AnalyticSet
+    MeasureTheory.L1.integral MeasureTheory.Measure.finiteSpanningSetsInOpen'
+    MeasureTheory.Measure.map MeasureTheory.Measure.pi MeasureTheory.Measure.prod
+    MeasureTheory.Measure.rnDeriv MeasureTheory.Measure.singularPart MeasureTheory.condExp
+    MeasureTheory.integral MeasureTheory.lintegral MeasureTheory.toMeasurable Metric.hausdorffEDist
+    Module.Basis.addHaar Module.rank NormedSpace.exp Orientation.volumeForm PiNat.firstDiff
+    Polynomial.eval₂ ProbabilityTheory.Kernel.compProd ProbabilityTheory.Kernel.parallelComp
+    RatFunc.add RatFunc.div RatFunc.inv RatFunc.liftOn RatFunc.liftOn' RatFunc.mk RatFunc.mul
+    RatFunc.neg RatFunc.one RatFunc.smul RatFunc.sub RatFunc.zero Span.repr
+    StieltjesFunction.measure cfc cfcₙ fderiv fderivWithin finprod finsum lipschitzExtensionConstant
+    nhds stdOrthonormalBasis tangentConeAt tprod
 
 noncomputable section
 
@@ -387,11 +423,11 @@ theorem product_near_one {N : ℕ} (r : Fin N → ℝ) {δ : ℝ}
   have hhi (i : Fin N) : r i ≤ 1 + δ := by have h := (abs_le.mp (hr i)).2; linarith
   have hr0 (i : Fin N) : 0 ≤ r i := (by linarith : 0 ≤ 1 - δ).trans (hlo i)
   have hprodlo : (1 - δ) ^ N ≤ ∏ i, r i := by
-    have h := Finset.prod_le_prod (fun _ (_ : _ ∈ (Finset.univ : Finset (Fin N))) =>
+    have h := Finset.prod_le_prod₀ (fun _ (_ : _ ∈ (Finset.univ : Finset (Fin N))) =>
       (show 0 ≤ 1 - δ by linarith)) (fun i _ => hlo i)
     simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using h
   have hprodhi : (∏ i, r i) ≤ (1 + δ) ^ N := by
-    have h := Finset.prod_le_prod (fun i (_ : i ∈ Finset.univ) => hr0 i) (fun i _ => hhi i)
+    have h := Finset.prod_le_prod₀ (fun i (_ : i ∈ Finset.univ) => hr0 i) (fun i _ => hhi i)
     simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using h
   have hbernoulli := one_add_mul_le_pow (a := -δ) (by linarith : -2 ≤ -δ) N
   have hexp : (1 + δ) ^ N ≤ Real.exp ((N : ℝ) * δ) := by
@@ -569,7 +605,7 @@ theorem triangularGaussianWeight_summable {N : ℕ} (c : GaussianPrefixCenters N
     (v : Fin N → ℝ) (hv : ∀ i, 0 < v i) : Summable (triangularGaussianWeight c v) := by
   let C := ∏ i, scalarGaussianPartition 0 (v i)
   have hZ (z : Coeff N) : triangularGaussianNormalizers c v z ≤ C :=
-    Finset.prod_le_prod (fun i _ => (scalarGaussianPartition_pos _ (hv i)).le)
+    Finset.prod_le_prod₀ (fun i _ => (scalarGaussianPartition_pos _ (hv i)).le)
       (fun i _ => scalarGaussianPartition_le_zero _ (hv i))
   apply ((pmf_summable_toReal (sequentialGaussianLaw c v hv)).mul_left C).of_nonneg_of_le
     (fun z => (triangularGaussianWeight_pos c v z).le)
@@ -817,7 +853,7 @@ theorem gaussianSchurLift_congruence (A : Matrix (Fin (N + 1)) (Fin (N + 1)) F)
   have entry (i j : Fin (N + 1)) :
       (gaussianSchurLift A U * A * (gaussianSchurLift A U).transpose) i j =
         gaussianSchurLift A U i ⬝ᵥ (A *ᵥ gaussianSchurLift A U j) := by
-    simp only [mul_apply, transpose_apply, dotProduct, mulVec, Finset.mul_sum, Finset.sum_mul]
+    simp only [Matrix.mul_apply, transpose_apply, dotProduct, mulVec, Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro k _
@@ -838,7 +874,7 @@ theorem gaussianSchurLift_congruence (A : Matrix (Fin (N + 1)) (Fin (N + 1)) F)
   · rw [gaussianSchurLift_succ, gaussianSchurLift_succ, gaussianSchurRow_bilinear A ha]
     have he := congrFun (congrFun hU i) j
     rw [dotProduct_mulVec]
-    simpa only [mul_apply, transpose_apply, vecMul, dotProduct,
+    simpa only [Matrix.mul_apply, transpose_apply, vecMul, dotProduct,
       diagonal_apply, Fin.succ_inj, Fin.cons_succ] using he
 
 /-- Exact algebraic recursion. The finite implementation below stores every
@@ -1066,7 +1102,7 @@ theorem gaussianSchurFactor_width_lower (N : ℕ) (A : Matrix (Fin N) (Fin N) �
   change (U * A * U.transpose) i i = _ at hentry
   have he : U i ⬝ᵥ (A *ᵥ U i) = (gaussianSchurFactor N A).2 i := by
     rw [dotProduct_mulVec]
-    simpa only [mul_apply, transpose_apply, vecMul, dotProduct, diagonal_apply_eq] using hentry
+    simpa only [Matrix.mul_apply, transpose_apply, vecMul, dotProduct, diagonal_apply_eq] using hentry
   calc
     ρ ≤ ρ * (∑ j, U i j ^ 2) := le_mul_of_one_le_right hρ hnorm
     _ ≤ U i ⬝ᵥ (A *ᵥ U i) := hlower (U i)
@@ -1346,7 +1382,7 @@ theorem rationalMatrix_det_abs_le {N L : ℕ} (A : Matrix (Fin N) (Fin N) ℚ)
       apply Finset.sum_le_sum
       intro σ _
       calc
-        _ ≤ ∏ _i : Fin N, (2 : ℚ) ^ L := Finset.prod_le_prod
+        _ ≤ ∏ _i : Fin N, (2 : ℚ) ^ L := Finset.prod_le_prod₀
           (fun i _ => abs_nonneg _) (fun i _ => hb (σ i) i)
         _ = _ := by simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin,
             ← pow_mul, Nat.mul_comm]
@@ -3855,7 +3891,7 @@ theorem rationalGramCheckRun_iff {P N : ℕ} (Q : RationalRectData P N) :
     have hs : ∀ i j, rationalMatrixOfData G i j = rationalMatrixOfData G j i := by
       rw [hG]
       intro i j
-      simp only [mul_apply, transpose_apply]
+      simp only [Matrix.mul_apply, transpose_apply]
       apply Finset.sum_congr rfl
       intro a _
       ring

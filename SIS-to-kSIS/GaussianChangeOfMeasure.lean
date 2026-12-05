@@ -51,7 +51,8 @@ theorem renyiTwo_independentProduct {α : Type*} {k : ℕ} (p q : Fin k → PMF 
   unfold renyiTwo
   simp_rw [independentProduct_apply, ENNReal.toReal_prod, ← Finset.prod_pow,
     ← Finset.prod_div_distrib]
-  exact tsum_finite_product_real _ (fun _ _ => div_nonneg (sq_nonneg _) ENNReal.toReal_nonneg) hs
+  exact tsum_finite_product_real (fun i x => (p i x).toReal ^ 2 / (q i x).toReal)
+    (fun _ _ => div_nonneg (sq_nonneg _) ENNReal.toReal_nonneg) hs
 
 theorem renyiTwo_independentProduct_summable {α : Type*} {k : ℕ} (p q : Fin k → PMF α)
     (hs : ∀ i, Summable (fun x => (p i x).toReal ^ 2 / (q i x).toReal)) :

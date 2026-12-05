@@ -689,7 +689,7 @@ theorem normalizedMatrix_det_le_eigenvalue {n : ℕ}
     (hhi : ∀ i, hA.isHermitian.eigenvalues i ≤ 1) (i : Fin n) :
     A.det ≤ hA.isHermitian.eigenvalues i := by
   have hp : (∏ j ∈ Finset.univ.erase i, hA.isHermitian.eigenvalues j) ≤ 1 :=
-    Finset.prod_le_one (fun j _ => hA.eigenvalues_nonneg j) (fun j _ => hhi j)
+    Finset.prod_le_one₀ (fun j _ => hA.eigenvalues_nonneg j) (fun j _ => hhi j)
   calc
     A.det = (∏ j ∈ Finset.univ.erase i, hA.isHermitian.eigenvalues j) *
         hA.isHermitian.eigenvalues i := by

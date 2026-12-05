@@ -1,5 +1,6 @@
 import GeometricGaussianLHL.CanonicalShaping
 import GeometricGaussianLHL.SphericalLHL
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Finite-input Gaussian application certificates
@@ -11,6 +12,42 @@ This module collects the following proof sections, in dependency order.
 - Gaussian certificates with an available finite input representation (`FiniteSphericalCertificate`).
 - Four Gaussian regimes with available finite inputs (`FiniteSphericalParameters`).
 -/
+
+/-
+Porting note (Lean/Mathlib v4.34.0-rc2 → v4.36.0). Mathlib replaced `irreducible_def` by
+`@[no_expose] def` for the definitions listed below (the real-number operations,
+`MeasureTheory.integral`, `nhds`, `fderiv`, `Complex.exp`, ...). This file is not a `module`, so it
+sees their bodies and they become semireducible here, which changes definitional unfolding relative
+to the version these proofs were written for (e.g. failing unification problems unfold real
+arithmetic down to Cauchy sequences and time out). The `local` attributes below restore the
+previous opacity for this file only: they list exactly the definitions imported here that were
+irreducible under the previous Mathlib pin and are not under `v4.36.0`. No statement or definition
+is affected, and the kernel is not involved.
+-/
+open private Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt Real.le Real.sup
+    Real.inf from
+  Mathlib.Basic.Real.Basic
+attribute [local irreducible] Real.zero Real.one Real.add Real.neg Real.mul Real.inv' Real.lt
+    Real.le Real.sup Real.inf
+attribute [local irreducible] AlternatingMap.measure Asymptotics.IsBigO Asymptotics.IsBigOWith
+    Asymptotics.IsLittleO Complex.exp ContinuousLinearMap.nonlinearRightInverseOfSurjective
+    DirectSum.IsInternal.sigmaOrthonormalBasisIndexEquiv
+    DirectSum.IsInternal.subordinateOrthonormalBasis
+    DirectSum.IsInternal.subordinateOrthonormalBasisIndex FractionalIdeal.canonicalEquiv
+    FractionalIdeal.mul FractionalIdeal.spanSingleton FreeAlgebra.lift FreeAlgebra.ι
+    IsFractionRing.inv IsSepClosed.lift IsUnifLocDoublingMeasure.vitaliFamily
+    LinearMap.IsSymmetric.eigenvalues LinearMap.IsSymmetric.eigenvectorBasis LinearMap.det
+    LinearMap.detAux MeasureTheory.AnalyticSet MeasureTheory.L1.integral
+    MeasureTheory.Measure.finiteSpanningSetsInOpen' MeasureTheory.Measure.map
+    MeasureTheory.Measure.pi MeasureTheory.Measure.prod MeasureTheory.Measure.rnDeriv
+    MeasureTheory.Measure.singularPart MeasureTheory.condExp MeasureTheory.integral
+    MeasureTheory.lintegral MeasureTheory.toMeasurable Metric.hausdorffEDist Module.Basis.addHaar
+    Module.rank NormedSpace.exp Orientation.volumeForm PiNat.firstDiff Polynomial.eval₂
+    ProbabilityTheory.IsMeasurableRatCDF.stieltjesFunctionAux ProbabilityTheory.Kernel.compProd
+    ProbabilityTheory.Kernel.parallelComp RatFunc.add RatFunc.div RatFunc.inv RatFunc.liftOn
+    RatFunc.liftOn' RatFunc.mk RatFunc.mul RatFunc.neg RatFunc.one RatFunc.smul RatFunc.sub
+    RatFunc.zero Span.repr StieltjesFunction.measure cfc cfcₙ fderiv fderivWithin finprod finsum
+    lipschitzExtensionConstant nhds stdOrthonormalBasis tangentConeAt tprod
 
 section ComputedSphericalEvents
 

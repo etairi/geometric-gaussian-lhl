@@ -12,6 +12,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 # Discrete probability and total variation
 
 This module collects the following proof sections, in dependency order.
+- Uniform distributions on finite types (`UniformDistribution`).
 - Total variation and symmetric relative entropy (`DiscreteVariation`).
 - Moments of sums of independent discrete variables (`IndependentMoments`).
 - Discrete Gaussian probability distributions (`DiscreteGaussian`).
@@ -24,6 +25,60 @@ This module collects the following proof sections, in dependency order.
 - Stability of normalized weights on a common truncation set (`ReweightedVariation`).
 - Separate exceptional-event budgets (`JointEventBudgets`).
 -/
+
+section UniformDistribution
+
+/-!
+## Uniform distributions on finite types
+
+`uniformPMF α` is the uniform distribution on a nonempty finite type `α`, as a `PMF`. Mathlib's
+`v4.36.0` tag removed the `PMF`-valued `PMF.uniformOfFintype`: that name is now a deprecated alias
+of the measure-valued `MeasureTheory.Measure.uniformOfFinset`. `uniformPMF α` is the distribution
+`PMF.uniformOfFintype α` was, giving every element the mass `(Fintype.card α)⁻¹`, and the lemmas
+below are the ones of `PMF.uniformOfFintype` that this development uses.
+-/
+
+open scoped ENNReal
+
+noncomputable section
+
+namespace GeometricGaussianLHL
+
+/-- The uniform distribution on a nonempty finite type: every element has mass
+`(Fintype.card α)⁻¹`. -/
+def uniformPMF (α : Type*) [Fintype α] [Nonempty α] : PMF α :=
+  PMF.ofFintype (fun _ => (Fintype.card α : ℝ≥0∞)⁻¹) (by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+      (ENNReal.natCast_ne_top _))
+
+variable {α : Type*} [Fintype α] [Nonempty α]
+
+@[simp]
+theorem uniformPMF_apply (a : α) : uniformPMF α a = (Fintype.card α : ℝ≥0∞)⁻¹ :=
+  rfl
+
+@[simp]
+theorem support_uniformPMF : (uniformPMF α).support = ⊤ :=
+  Set.ext fun a => by simp [PMF.mem_support_iff, Fintype.card_ne_zero]
+
+theorem mem_support_uniformPMF (a : α) : a ∈ (uniformPMF α).support := by
+  simp
+
+theorem toOuterMeasure_uniformPMF_apply (s : Set α) [Fintype s] :
+    (uniformPMF α).toOuterMeasure s = Fintype.card s / Fintype.card α := by
+  classical
+  have hind : ∀ x, s.indicator (uniformPMF α) x =
+      if x ∈ s.toFinset then (Fintype.card α : ℝ≥0∞)⁻¹ else 0 := fun x => by
+    simp [Set.indicator_apply]
+  rw [PMF.toOuterMeasure_apply, tsum_fintype, Finset.sum_congr rfl fun x _ => hind x,
+    Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul, Set.toFinset_card,
+    div_eq_mul_inv]
+
+end GeometricGaussianLHL
+end
+
+end UniformDistribution
 
 section DiscreteVariation
 
@@ -370,12 +425,12 @@ theorem zmod_stdAddChar_norm (q : ℕ) [NeZero q] (a : ZMod q) :
     ‖ZMod.stdAddChar a‖ = 1 := by rw [ZMod.stdAddChar_apply, Circle.norm_coe]
 
 theorem uniform_zmod_character_zero (q : ℕ) [NeZero q] [Nontrivial (ZMod q)] :
-    pmfComplexExpectation (PMF.uniformOfFintype (ZMod q)) ZMod.stdAddChar = 0 := by
+    pmfComplexExpectation (uniformPMF (ZMod q)) ZMod.stdAddChar = 0 := by
   have hne : (ZMod.stdAddChar : AddChar (ZMod q) ℂ) ≠ 1 := by
     intro h
     have he : ZMod.stdAddChar (1 : ZMod q) = ZMod.stdAddChar (0 : ZMod q) := by simp [h]
     exact one_ne_zero (ZMod.injective_stdAddChar he)
-  simp only [pmfComplexExpectation, tsum_fintype, PMF.uniformOfFintype_apply,
+  simp only [pmfComplexExpectation, tsum_fintype, uniformPMF_apply,
     ← Finset.mul_sum, AddChar.sum_eq_zero_of_ne_one hne, mul_zero]
 
 end GeometricGaussianLHL

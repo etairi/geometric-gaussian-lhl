@@ -8,6 +8,11 @@ and Gaussian leftover-hash lemmas, together with finite-input shaping certificat
 manuscript's improved finite parameters, reusing the geometric Gaussian LHL.
 Both libraries share this Lake project.
 
+Browse the formalization on its
+[VisualProof board](https://visualproof.erkantairi.com/geometric-gaussian-lhl/):
+the declaration graph of both libraries, with the polynomial-width Gaussian
+LHL (`numberField_polynomial_lhl`) highlighted.
+
 ## Requirements
 
 - `elan` and Lake
